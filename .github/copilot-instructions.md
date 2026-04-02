@@ -7,9 +7,10 @@ The primary goals are **scalability** and **maintainability**.
 
 ## Architecture
 - `src/tokens/` — Design tokens extracted from Figma (colors, typography, spacing)
-- `src/primitives/` — Base components (Button, Input, Badge, etc.)
-- `src/composites/` — Composed components built from primitives (Card, Dialog, Form, etc.)
-- `src/layouts/` — Layout components (Container, Grid, Stack, etc.)
+- `src/primitives/` — Base components (Button, Input, Badge, Breadcrumb, Pagination, etc.)
+- `src/composites/` — Composed components built from primitives (Card, PageBanner, FeaturesBar, FilterBar, etc.)
+- `src/layouts/` — Layout components (Header, Footer, Container, Grid, Stack, etc.)
+- `src/pages/` — Full page compositions built from DS components (HomePage, ShopPage, etc.)
 - `src/utils/` — Utilities (`cn()` for class merging)
 - `src/styles/globals.css` — Tailwind theme with CSS custom properties
 
@@ -56,6 +57,15 @@ export { Component, componentVariants, type ComponentProps };
 - **NEVER use manual `dark:` overrides** — use CSS custom properties from tokens.
 - **Use `truncate` shorthand** — not `overflow-hidden text-ellipsis whitespace-nowrap`.
 - **Use `flex flex-col gap-*` for vertical stacks**.
+
+## Responsive Layout Rules (CRITICAL)
+- **DS components MUST use `w-full`** — they fill their parent container. NEVER hardcode `w-[1440px]`.
+- **Page containers use `w-full max-w-[1440px] mx-auto`** — responsive with cap at design width.
+- **Horizontal layout uses flexbox** — `flex items-center justify-between px-[...]` NOT absolute positioning with pixel offsets.
+- **Fixed heights are acceptable** — `h-[100px]` for header, `h-[316px]` for banner, etc.
+- **Fixed padding is acceptable inside flex layouts** — `px-[100px]`, `gap-[75px]`, etc.
+- **Absolute positioning is only for overlays** — badges on images, hover overlays, decorative elements.
+- **Price/currency text**: always use `whitespace-nowrap` when multiple values must stay on one line.
 
 ## Layout Positioning Rules (CRITICAL)
 - **Absolute positioning** is for placing CONTAINERS on their parent (e.g., overlay at `bottom-[24px] left-[24px]` on an image).
@@ -118,6 +128,14 @@ When creating a component from Figma:
 - Use Vitest + React Testing Library.
 - Test by querying accessible roles/labels, NOT by className or data-testid.
 - Every component needs: render test, variant rendering, ref forwarding, a11y basics.
+- Decorative images (`alt=""`) have `role="presentation"`, NOT `role="img"`.
+- Multiple `<nav>` elements in one component MUST each have a unique `aria-label`.
+
+## Storybook Stories
+Create stories ONLY for components that benefit from visual documentation:
+- **YES**: Components with variants (size, color, state), interactive states, data-driven props, edge cases.
+- **NO**: Components with a single fixed appearance, no variants, no props (e.g., Header, Footer).
+- Story files: `component-name.stories.tsx` alongside the component.
 
 ## Do NOT
 - Do NOT install shadcn/ui or use its CLI.
@@ -125,6 +143,8 @@ When creating a component from Figma:
 - Do NOT create wrapper components for one-time use.
 - Do NOT add features beyond what exists in the Figma design.
 - Do NOT use `any` type — always use proper TypeScript types.
+- Do NOT remove or replace existing working code — only ADD new code alongside it.
+- Do NOT replace a page in `main.tsx` — implement routing to support multiple pages.
 
 ## Fix Discipline (CRITICAL)
 When fixing issues:

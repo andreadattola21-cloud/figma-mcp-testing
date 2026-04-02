@@ -7,6 +7,17 @@ export {
   sectionHeadingVariants,
   type SectionHeadingProps,
 } from "./primitives/section-heading";
+export { Breadcrumb, type BreadcrumbProps, type BreadcrumbItem } from "./primitives/breadcrumb";
+export { Pagination, paginationVariants, type PaginationProps } from "./primitives/pagination";
+
+// Composites
+export { PageBanner, type PageBannerProps } from "./composites/page-banner";
+export { FeaturesBar, type FeaturesBarProps, type FeatureItem } from "./composites/features-bar";
+export { FilterBar, type FilterBarProps } from "./composites/filter-bar";
+
+// Layouts
+export { Header, type HeaderProps } from "./layouts/header";
+export { Footer, type FooterProps } from "./layouts/footer";
 
 // Composites
 export {

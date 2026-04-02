@@ -152,7 +152,7 @@ function ProductCardContent({
         <p className="truncate text-base font-medium text-muted-foreground">
           {description}
         </p>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 whitespace-nowrap">
           <span className="text-xl font-semibold text-card-foreground">
             {price}
           </span>

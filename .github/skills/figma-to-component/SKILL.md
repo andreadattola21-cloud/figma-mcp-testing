@@ -49,10 +49,53 @@ Call `get_variable_defs` to extract the exact tokens (colors, spacing, typograph
 ### Step 5 — Analyze the Design
 From the Figma responses, identify:
 - **Component type**: Is this a primitive (single element) or composite (multiple primitives)?
+- **Shared elements**: Does this design contain UI patterns shared across other pages (headers, footers, nav bars)? If so, extract them as reusable DS components FIRST.
 - **Variants**: Map Figma component properties → CVA variants
 - **Tokens**: Map Figma variables → existing semantic tokens in `src/styles/globals.css`
 - **States**: hover, focus, disabled, active → Tailwind state modifiers
 - **Sizes**: Map Figma size variants → CVA size variants
+
+### Step 5a — Extract Shared Components (CRITICAL for pages)
+Before building a page, scan the design for elements that appear across multiple pages:
+1. **Header/Footer/Nav**: Check if `src/layouts/` already has shared components. If not, extract them first.
+2. **Repeated patterns**: Breadcrumbs, pagination, feature bars, filter bars — create as DS primitives/composites.
+3. **Never duplicate**: If a similar component exists in another page, extract it to the DS and share it.
+4. Compose the page FROM the extracted DS components, don't inline everything.
+
+### Step 5a2 — Responsive Layout Strategy (CRITICAL)
+Figma frames use a fixed canvas width (typically 1440px). **NEVER** translate this directly to `w-[1440px]` in CSS.
+
+**DS components** (primitives, composites, layouts):
+- MUST use `w-full` — they fill their parent container.
+- Internal layout uses **flexbox** (`flex`, `justify-between`, `gap-[]`) — NOT absolute pixel positioning.
+- Fixed padding values (e.g., `px-[100px]`) are acceptable inside a flex layout.
+- Fixed heights (e.g., `h-[100px]`) are acceptable — vertical dimensions don't need to scale.
+
+**Page containers**:
+- Use `w-full max-w-[1440px] mx-auto` — responsive width capped at the design reference.
+- Internal sections use `w-full` to fill the container.
+
+**Horizontal layout patterns**:
+```tsx
+// WRONG — hardcoded Figma width
+<header className="w-[1440px]">
+  <div className="absolute left-[54px]">Logo</div>
+  <nav className="absolute left-[505px]">Nav</nav>
+  <div className="absolute right-[100px]">Actions</div>
+</header>
+
+// CORRECT — flexbox, fills parent
+<header className="flex w-full items-center px-[54px]">
+  <a className="shrink-0">Logo</a>
+  <nav className="mx-auto flex gap-[75px]">Nav</nav>
+  <div className="shrink-0 flex gap-[45px]">Actions</div>
+</header>
+```
+
+**When to use absolute positioning vs flexbox**:
+- **Absolute**: Overlays on images (badges, hover states), decorative elements
+- **Flexbox**: All content layout (header rows, footer columns, toolbar groups, card content)
+- **Grid**: Product grids, category grids (use `grid-cols-*` with `gap-*`)
 
 ### Step 5b — Convert Coordinates (CRITICAL for pages/layouts)
 The Figma MCP returns positions in the **full-page coordinate system** (e.g., `top-[3500px]` is 3500px from page origin). For per-section components, you MUST convert to section-relative coordinates:
@@ -92,11 +135,31 @@ Follow the exact pattern from [component-pattern.md](./references/component-patt
 Create these files:
 1. `<name>.tsx` — Component implementation with CVA
 2. `<name>.test.tsx` — Tests (render, variants, ref forwarding, a11y)
-3. `index.ts` — Re-export
+3. `<name>.stories.tsx` — Storybook stories (**only if the component meets story criteria**, see below)
+4. `index.ts` — Re-export
+
+### Step 8b — Storybook Story Criteria
+Create stories ONLY when the component has:
+- Visual **variants** (size, color, state) worth showcasing
+- **Interactive states** (disabled, loading, error, active)
+- **Data-driven props** that produce visually different outputs
+- **Edge cases** (long text, empty state, overflow)
+
+Do NOT create stories for:
+- Components with a single fixed appearance and no variants
+- Components with no props (or only `className`/`children`)
+- Page-level compositions that are just wrappers of other components
 
 ### Step 9 — Update Barrel Exports
 1. Add export to the category barrel (e.g., `src/primitives/index.ts`)
 2. Add export to the main barrel (`src/index.ts`)
+3. **NEVER remove or replace existing exports** — only ADD new ones
+
+### Step 9b — Update Entry Point (pages only)
+When adding a new page:
+1. **NEVER replace the existing page** in `main.tsx` — implement routing to coexist with existing pages.
+2. Use hash-based routing or react-router to support multiple views.
+3. If the project has no router yet, add hash-based routing (`window.location.hash` + `hashchange` listener).
 
 ### Step 10 — Map Back to Figma
 Call `add_code_connect_map` to link the new component back to the Figma node. This improves future extractions — the MCP server will know this component exists.

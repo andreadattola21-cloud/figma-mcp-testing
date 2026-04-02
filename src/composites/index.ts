@@ -9,3 +9,6 @@ export {
   productCardVariants,
   type ProductCardProps,
 } from "./product-card";
+export { PageBanner, type PageBannerProps } from "./page-banner";
+export { FeaturesBar, type FeaturesBarProps, type FeatureItem } from "./features-bar";
+export { FilterBar, type FilterBarProps } from "./filter-bar";

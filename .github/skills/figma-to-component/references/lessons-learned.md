@@ -18,6 +18,85 @@ Check this before starting a new component to avoid repeating mistakes.
 
 <!-- Add new lessons below this line, newest first -->
 
+### DS components must use w-full, never hardcode w-[1440px]
+**Date:** 2026-04-02
+**Problem:** All DS components (Header, Footer, PageBanner, FeaturesBar, FilterBar) used `w-[1440px]`, making them non-responsive. On screens wider or narrower than 1440px, the layout broke.
+**Root Cause:** Directly translated Figma frame dimensions (1440px canvas) to fixed CSS widths. Figma frames represent the *design reference*, not the CSS implementation. Using fixed pixel widths prevents components from adapting to different viewport sizes.
+**Solution:** 
+- DS components: `w-[1440px]` → `w-full` (fill parent)
+- Page containers: `w-[1440px]` → `w-full max-w-[1440px] mx-auto` (responsive with cap)
+- Converted absolute positioning to flexbox in Header, Footer, FilterBar
+- Kept fixed px for padding/gaps/heights (acceptable for proportional scaling)
+**Prevention:**
+- **RULE**: DS components MUST use `w-full` — they fill their parent. Never hardcode Figma frame width.
+- **RULE**: Convert absolute pixel positioning to flexbox for horizontal layout (logo/nav/actions pattern).
+- **RULE**: Page wrappers use `w-full max-w-[1440px] mx-auto` to cap and center.
+- Fixed heights (e.g., `h-[100px]` for header) are acceptable — they don't need to scale with viewport width.
+- Fixed horizontal padding (e.g., `px-[100px]`) is acceptable inside a flex layout.
+
+### Price text wrapping on product cards — use whitespace-nowrap
+**Date:** 2026-04-02
+**Problem:** "Rp 7.000.000" and "Rp 14.000.000" wrapped to two lines in the product card instead of staying on one line as in the Figma design.
+**Root Cause:** The card content area (285px - 32px padding = 253px) was too narrow for the combined price text at 20px/16px font sizes with 16px gap. Browser font metrics differ from Figma, causing text to wrap.
+**Solution:** Added `whitespace-nowrap` to the price flex container to prevent text wrapping.
+**Prevention:**
+- **RULE**: Always add `whitespace-nowrap` to price/currency containers where multiple values must stay on one line.
+- When text is designed to fit on one line in Figma, enforce it in CSS — don't rely on font metrics matching.
+
+### Storybook stories are not useful for single-appearance components
+**Date:** 2026-04-02
+**Problem:** Created Storybook stories for Header and Footer — components with a single fixed appearance and no meaningful variants. These stories added noise without showcasing anything useful.
+**Root Cause:** Applied stories mechanically to all components without evaluating whether a story adds value.
+**Solution:** Removed Header and Footer stories. Kept stories only for components with visual variants, interactive states, or data-driven props.
+**Prevention:**
+- **RULE**: Create Storybook stories only when the component has:
+  - Visual **variants** (size, color, state) worth showcasing
+  - **Interactive states** (disabled, loading, error)
+  - **Data-driven props** that produce different visual outputs
+  - **Edge cases** (long text, empty state, overflow)
+- Do NOT create stories for:
+  - Components with a single fixed appearance and no variants
+  - Components with no props (or only className/children)
+  - Page-level layouts that are just composition of other components
+
+### NEVER remove or replace existing working code — only ADD
+**Date:** 2025-07-01
+**Problem:** When creating the Shop page, `main.tsx` was changed to render only `ShopPage`, completely removing the existing `HomePage`. The user lost access to a working page without being asked.
+**Root Cause:** Treated the new page as a replacement instead of an addition. No routing or coexistence strategy was considered before modifying the entry point.
+**Solution:** Restored both pages in `main.tsx` using hash-based routing (`#/` → HomePage, `#/shop` → ShopPage). Both pages now coexist.
+**Prevention:**
+- **RULE**: NEVER remove, replace, or comment out existing working code. Only ADD new code alongside it.
+- When adding new pages, implement routing (hash-based or react-router) to support multiple views.
+- If a destructive change seems necessary, ASK the user first before proceeding.
+
+### Always extract reusable DS components when building pages from Figma
+**Date:** 2025-07-01
+**Problem:** The Shop page was built as a monolithic component with Header, Footer, FilterBar, Breadcrumbs, Pagination, and FeaturesBar all inline. This duplicated code already present in the HomePage (Header, Footer) and missed the opportunity to create reusable DS components.
+**Root Cause:** Focused on pixel-perfect page recreation without analyzing which parts were reusable across pages. Jumped straight to page-level implementation instead of first identifying shared components.
+**Solution:** Extracted 7 reusable DS components: Header (layout), Footer (layout), Breadcrumb (primitive), Pagination (primitive), PageBanner (composite), FeaturesBar (composite), FilterBar (composite). Refactored both HomePage and ShopPage to use shared Header/Footer.
+**Prevention:**
+- **RULE**: Before building any page, analyze the design for shared/reusable elements across the project.
+- Extract shared elements as DS components FIRST, then compose the page from them.
+- Check if the same UI pattern (header, footer, banner, etc.) already exists in another page before duplicating it.
+
+### Images with alt="" get role="presentation", not role="img"
+**Date:** 2025-07-01
+**Problem:** Unit tests using `screen.getAllByRole("img", { hidden: true })` failed for decorative images that have `alt=""`.
+**Root Cause:** Per WAI-ARIA spec, `<img alt="">` is treated as a decorative/presentational image and assigned `role="presentation"` (or `role="none"`), not `role="img"`. The `{ hidden: true }` option doesn't override this.
+**Solution:** Use `screen.getAllByRole("presentation")` to query decorative images in tests.
+**Prevention:**
+- When testing images with `alt=""`, query by `role="presentation"` not `role="img"`.
+- When testing images with descriptive alt text, `role="img"` works as expected.
+
+### Footer nav elements need unique aria-labels for a11y
+**Date:** 2025-07-01
+**Problem:** axe reported `landmark-unique` violation — two `<nav>` elements without distinguishing labels.
+**Root Cause:** The Footer had two `<nav>` elements (Links and Help sections) without `aria-label`, making them indistinguishable to screen readers.
+**Solution:** Added `aria-label="Links"` and `aria-label="Help"` to the respective nav elements.
+**Prevention:**
+- **RULE**: When a component has multiple `<nav>` elements, each MUST have a unique `aria-label`.
+- Run axe a11y checks early to catch landmark violations.
+
 ### Use flexbox centering inside small overlay boxes — NEVER absolute pixel positioning for text
 **Date:** 2026-04-02
 **Problem:** The "Inner Peace" text inside a 130×217px translucent overlay was positioned at the bottom edge of the box instead of being vertically centered, despite the Figma coordinates being correct (`top-[32px]` for row 1, `top-[64px]` for row 2 inside a 130px box).

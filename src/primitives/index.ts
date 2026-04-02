@@ -6,3 +6,5 @@ export {
   sectionHeadingVariants,
   type SectionHeadingProps,
 } from "./section-heading";
+export { Breadcrumb, type BreadcrumbProps, type BreadcrumbItem } from "./breadcrumb";
+export { Pagination, paginationVariants, type PaginationProps } from "./pagination";

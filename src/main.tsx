@@ -2,10 +2,32 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { HomePage } from "@/pages/home";
+import { ShopPage } from "@/pages/shop";
 import "@/styles/globals.css";
+
+/**
+ * Simple hash-based page router.
+ * #/shop → ShopPage, default → HomePage
+ */
+function App() {
+  const [page, setPage] = React.useState(window.location.hash);
+
+  React.useEffect(() => {
+    const onHashChange = () => setPage(window.location.hash);
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  switch (page) {
+    case "#/shop":
+      return <ShopPage />;
+    default:
+      return <HomePage />;
+  }
+}
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <HomePage />
+    <App />
   </React.StrictMode>
 );

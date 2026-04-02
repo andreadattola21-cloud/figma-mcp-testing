@@ -60,3 +60,53 @@ description: 'Styling and composition rules for design system components. Enforc
 // WRONG — removing focus styles
 <button className="outline-none focus:outline-none">
 ```
+
+### Component Width (Responsive)
+```tsx
+// CORRECT — DS component fills parent
+<header className="flex w-full items-center px-[54px]">
+
+// WRONG — hardcoded Figma frame width
+<header className="w-[1440px]">
+```
+
+### Horizontal Layout
+```tsx
+// CORRECT — flexbox with padding
+<header className="flex w-full items-center justify-between px-[54px]">
+  <a className="shrink-0">Logo</a>
+  <nav className="mx-auto flex gap-[75px]">Links</nav>
+  <div className="shrink-0 flex gap-[45px]">Actions</div>
+</header>
+
+// WRONG — absolute pixel positioning inside container
+<header className="relative w-[1440px]">
+  <div className="absolute left-[54px]">Logo</div>
+  <nav className="absolute left-[505px]">Links</nav>
+  <div className="absolute right-[100px]">Actions</div>
+</header>
+```
+
+### Page Containers
+```tsx
+// CORRECT — responsive with cap
+<main className="mx-auto w-full max-w-[1440px]">
+
+// WRONG — fixed width
+<main className="mx-auto w-[1440px]">
+```
+
+### Price / Currency Text
+```tsx
+// CORRECT — prevents wrapping
+<div className="flex items-center gap-4 whitespace-nowrap">
+  <span>{price}</span>
+  <span className="line-through">{originalPrice}</span>
+</div>
+
+// WRONG — may wrap on narrow cards
+<div className="flex items-center gap-4">
+  <span>{price}</span>
+  <span className="line-through">{originalPrice}</span>
+</div>
+```
