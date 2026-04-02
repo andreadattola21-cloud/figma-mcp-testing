@@ -57,6 +57,13 @@ export { Component, componentVariants, type ComponentProps };
 - **Use `truncate` shorthand** — not `overflow-hidden text-ellipsis whitespace-nowrap`.
 - **Use `flex flex-col gap-*` for vertical stacks**.
 
+## Layout Positioning Rules (CRITICAL)
+- **Absolute positioning** is for placing CONTAINERS on their parent (e.g., overlay at `bottom-[24px] left-[24px]` on an image).
+- **Flexbox layout** is for content INSIDE containers. NEVER use `absolute top-[Npx]` for text inside small boxes — font rendering varies. Use `flex flex-col justify-center gap-[Npx]` instead.
+- **Dynamic-size indicators** (dots, tabs): use `flex` with `gap` instead of absolute pixel positioning, so layout stays correct when any item becomes active/selected.
+- After visual implementation of pages, perform an **interaction audit**: detect carousels, tabs, accordions, dropdowns, and implement their JavaScript behavior with React state. Figma is static — interactions must be inferred and implemented.
+- After ANY JSX edit, immediately check for compile errors before moving on. Duplicate/orphan tags cause cascading errors.
+
 ## Naming Conventions
 - Component files: `kebab-case.tsx` (e.g., `text-input.tsx`)
 - Component names: `PascalCase` (e.g., `TextInput`)
@@ -118,3 +125,11 @@ When creating a component from Figma:
 - Do NOT create wrapper components for one-time use.
 - Do NOT add features beyond what exists in the Figma design.
 - Do NOT use `any` type — always use proper TypeScript types.
+
+## Fix Discipline (CRITICAL)
+When fixing issues:
+- **Only change what is broken** — never modify working sections as collateral.
+- **Diagnose the root cause first** — understand WHY the fix didn't work before, don't just retry the same approach.
+- **Document the root cause** in `lessons-learned.md` so the same class of issue is prevented permanently.
+- **Verify after every edit** — check compile errors immediately. Do not batch edits then check later.
+- **Targeted fixes only** — if the user reports specific issues (e.g., "text not centered", "carousel broken"), fix exactly those areas. Do not refactor adjacent code that works correctly.

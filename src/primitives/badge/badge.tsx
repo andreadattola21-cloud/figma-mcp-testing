@@ -48,6 +48,7 @@ const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
   ({ className, variant, size, ...props }, ref) => {
     return (
       <span
+        data-slot="badge"
         className={cn(badgeVariants({ variant, size, className }))}
         ref={ref}
         {...props}

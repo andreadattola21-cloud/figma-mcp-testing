@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { createRef } from "react";
+import { axe } from "vitest-axe";
 import { SectionHeading } from "./section-heading";
 
 describe("SectionHeading", () => {
@@ -52,5 +53,12 @@ describe("SectionHeading", () => {
       <SectionHeading title="Custom" className="my-custom" />
     );
     expect(container.firstChild).toHaveClass("my-custom");
+  });
+
+  it("has no accessibility violations", async () => {
+    const { container } = render(
+      <SectionHeading title="Test" subtitle="Sub" />
+    );
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

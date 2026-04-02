@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { createRef } from "react";
+import { axe } from "vitest-axe";
 import { CategoryCard } from "./category-card";
 
 describe("CategoryCard", () => {
@@ -44,5 +45,10 @@ describe("CategoryCard", () => {
 
     rerender(<CategoryCard {...defaultProps} size="lg" />);
     expect(container.firstChild).toHaveClass("w-[480px]");
+  });
+
+  it("has no accessibility violations", async () => {
+    const { container } = render(<CategoryCard {...defaultProps} />);
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

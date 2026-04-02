@@ -47,6 +47,7 @@ const SectionHeading = React.forwardRef<HTMLDivElement, SectionHeadingProps>(
   ) => {
     return (
       <div
+        data-slot="section-heading"
         className={cn(sectionHeadingVariants({ spacing, className }))}
         ref={ref}
         {...props}

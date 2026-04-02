@@ -47,6 +47,7 @@ const CategoryCard = React.forwardRef<HTMLDivElement, CategoryCardProps>(
   ({ className, size, imageSrc, imageAlt, label, ...props }, ref) => {
     return (
       <div
+        data-slot="category-card"
         className={cn(categoryCardVariants({ size, className }))}
         ref={ref}
         {...props}

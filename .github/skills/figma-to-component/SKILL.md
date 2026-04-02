@@ -54,6 +54,28 @@ From the Figma responses, identify:
 - **States**: hover, focus, disabled, active → Tailwind state modifiers
 - **Sizes**: Map Figma size variants → CVA size variants
 
+### Step 5b — Convert Coordinates (CRITICAL for pages/layouts)
+The Figma MCP returns positions in the **full-page coordinate system** (e.g., `top-[3500px]` is 3500px from page origin). For per-section components, you MUST convert to section-relative coordinates:
+
+1. From `get_metadata`, note each section's page-y origin (e.g., Share section at y=3500).
+2. For every child element: `relative_top = child_page_y - section_page_y`, `left = child_page_x` (relative to viewport x=0).
+3. Record exact `width` and `height` for every element — never approximate.
+4. For sections with negative x values (overflow), use `overflow-hidden` on the container.
+5. Use `position: absolute` with exact px values for complex layouts (masonry, overlapping images). **NEVER** approximate with flexbox gaps.
+6. Use exact hex colors from design context (e.g., `text-[#3A3A3A]`) — not approximate semantic tokens.
+7. Document the coordinate math in code comments.7. **NEVER write a position/size without showing the derivation math in a comment** (e.g., `// 582 - 428 - 130 = 24`).
+
+### Step 5c — Check ALL Instances for Interaction States (CRITICAL)
+When `get_design_context` returns multiple instances of a component (e.g., product cards), **scan every instance** for different visual states:
+- Look for layers named "Pop Up", "Overlay", "Hover", "Active", "Selected" in any instance.
+- If a component is interactive (card, button, link), always check: does ANY instance show a hover, active, or disabled state?
+- Extract the hover state design and implement it with CSS (`group-hover:`, `:hover`, etc.).
+
+### Step 5d — Form Elements Need Explicit Sizes
+HTML form elements (`<input>`, `<textarea>`, `<select>`) have browser-default sizes that NEVER match Figma. Always:
+- Extract explicit `width` from the Figma underline/border span.
+- Set explicit `height` if the Figma element has a defined height.
+- Never rely on browser defaults for form element sizing.
 ### Step 6 — Check for New Tokens
 If the Figma design uses colors/values NOT yet in `src/styles/globals.css`:
 1. Add the new CSS custom property to `src/styles/globals.css` under `@theme inline`
@@ -84,6 +106,38 @@ Call `add_code_connect_map` to link the new component back to the Figma node. Th
 - Compare the rendered output against the screenshot from Step 1
 - Check that the component uses only semantic tokens (no raw colors)
 - Verify accessibility: semantic HTML, focus indicators, aria attributes
+
+### Step 11b — Interaction Audit (CRITICAL for pages/layouts)
+After visual implementation is complete, perform a mandatory **interaction audit**:
+
+1. **Scan every section** for interactive UI patterns:
+   - Carousel/Slider → needs `useState` for index, `translateX`/`scrollLeft` sliding, dot/arrow handlers, optional auto-play
+   - Tabs → needs `useState` for active tab, conditional rendering
+   - Accordion/FAQ → needs `useState` for open items, animated height transitions
+   - Dropdown/Select → needs `useState` for open/closed, click-outside to close
+   - Modal/Dialog → needs `useState` for visibility, focus trap, escape key handler
+   - Form validation → needs validation state, error messages, submit handler
+   - Infinite scroll/Pagination → needs page state, data fetching
+
+2. **For each detected pattern**, implement the corresponding JavaScript behavior. Figma shows the VISUAL design; the INTERACTION design must be inferred from the UI pattern type.
+
+3. **Test all interactions**: click handlers work, transitions are smooth, keyboard navigation functions, state changes reflect visually.
+
+### Step 11c — Inner Content Layout Rule (CRITICAL)
+After verifying positions:
+
+- **Absolute positioning** is for placing CONTAINERS on their parent (e.g., overlay at `bottom-[24px] left-[24px]` on an image).
+- **Flexbox layout** is for content INSIDE containers (text, icons, labels inside an overlay box, card, or badge).
+- NEVER use `absolute top-[Npx]` for text inside small boxes — font rendering varies across browsers. Use `flex flex-col justify-center gap-[Npx]` instead.
+- Convert Figma pixel offsets to padding/gap for inner content: `padding-top = row1_y`, `gap = row2_y - row1_y - row1_height`.
+
+### Step 11d — Dynamic Indicators / Tab Bars
+When implementing dot indicators, tab bars, or any element where the active item changes visual size:
+
+- Use **flex with gap** instead of absolute pixel positioning from Figma.
+- Compute gap: `gap = next_position - current_position - current_width`.
+- This ensures correct spacing regardless of which item is active.
+- Example: Figma dots at 0, 47, 78, 109 with active=27px → `gap = 47 - 27 = 20px`.
 
 ### Step 12 — Update Lessons Learned
 If any issues were encountered and resolved during this process, update `.github/skills/figma-to-component/references/lessons-learned.md` with the problem and solution.

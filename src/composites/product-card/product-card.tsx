@@ -79,62 +79,92 @@ const ProductCard = React.forwardRef<HTMLDivElement, ProductCardProps>(
     },
     ref
   ) => {
-    const Wrapper = href ? "a" : "div";
-    const wrapperProps = href
-      ? { href, "aria-label": `View ${name}` }
-      : {};
-
     return (
-      <Wrapper
-        {...(wrapperProps as React.AnchorHTMLAttributes<HTMLAnchorElement>)}
+      <div
+        data-slot="product-card"
         className={cn(
           productCardVariants({ size, className }),
           href && "cursor-pointer"
         )}
-        ref={ref as React.Ref<HTMLDivElement & HTMLAnchorElement>}
+        ref={ref}
         {...props}
       >
-        {/* Product Image */}
-        <div className="relative w-full overflow-hidden">
-          <img
-            src={imageSrc}
-            alt={imageAlt}
-            className="aspect-[285/301] w-full object-cover transition-transform duration-300 group-hover:scale-105"
+        {href ? (
+          <a href={href} aria-label={`View ${name}`} className="contents">
+            <ProductCardContent
+              imageSrc={imageSrc}
+              imageAlt={imageAlt}
+              name={name}
+              description={description}
+              price={price}
+              originalPrice={originalPrice}
+              badge={badge}
+            />
+          </a>
+        ) : (
+          <ProductCardContent
+            imageSrc={imageSrc}
+            imageAlt={imageAlt}
+            name={name}
+            description={description}
+            price={price}
+            originalPrice={originalPrice}
+            badge={badge}
           />
-          {badge && (
-            <Badge
-              variant={badge.variant}
-              size="md"
-              className="absolute right-5 top-5"
-            >
-              {badge.text}
-            </Badge>
-          )}
-        </div>
-
-        {/* Product Info */}
-        <div className="flex flex-col gap-2 bg-secondary p-4">
-          <h3 className="truncate text-2xl font-semibold text-card-foreground">
-            {name}
-          </h3>
-          <p className="truncate text-base font-medium text-muted-foreground">
-            {description}
-          </p>
-          <div className="flex items-center gap-4">
-            <span className="text-xl font-semibold text-card-foreground">
-              {price}
-            </span>
-            {originalPrice && (
-              <span className="text-base font-normal text-gray-4 line-through">
-                {originalPrice}
-              </span>
-            )}
-          </div>
-        </div>
-      </Wrapper>
+        )}
+      </div>
     );
   }
 );
 ProductCard.displayName = "ProductCard";
+
+function ProductCardContent({
+  imageSrc,
+  imageAlt,
+  name,
+  description,
+  price,
+  originalPrice,
+  badge,
+}: Pick<ProductCardProps, "imageSrc" | "imageAlt" | "name" | "description" | "price" | "originalPrice" | "badge">) {
+  return (
+    <>
+      <div className="relative w-full overflow-hidden">
+        <img
+          src={imageSrc}
+          alt={imageAlt}
+          className="aspect-[285/301] w-full object-cover transition-transform duration-300 group-hover:scale-105"
+        />
+        {badge && (
+          <Badge
+            variant={badge.variant}
+            size="md"
+            className="absolute right-5 top-5"
+          >
+            {badge.text}
+          </Badge>
+        )}
+      </div>
+      <div className="flex flex-col gap-2 bg-secondary p-4">
+        <h3 className="truncate text-2xl font-semibold text-card-foreground">
+          {name}
+        </h3>
+        <p className="truncate text-base font-medium text-muted-foreground">
+          {description}
+        </p>
+        <div className="flex items-center gap-4">
+          <span className="text-xl font-semibold text-card-foreground">
+            {price}
+          </span>
+          {originalPrice && (
+            <span className="text-base font-normal text-gray-4 line-through">
+              {originalPrice}
+            </span>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
 
 export { ProductCard, productCardVariants, type ProductCardProps };

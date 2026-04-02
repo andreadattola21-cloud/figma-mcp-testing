@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { createRef } from "react";
+import { axe } from "vitest-axe";
 import { Badge } from "./badge";
 
 describe("Badge", () => {
@@ -43,5 +44,10 @@ describe("Badge", () => {
       </>
     );
     expect(container.querySelectorAll("span")).toHaveLength(3);
+  });
+
+  it("has no accessibility violations", async () => {
+    const { container } = render(<Badge>Label</Badge>);
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

@@ -50,6 +50,8 @@
   --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
   --font-heading: "Poppins", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-poppins: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-montserrat: "Montserrat", ui-sans-serif, system-ui, sans-serif;
 
   /* Border Radius */
   --radius-sm: 0.25rem;
@@ -75,4 +77,45 @@
     color: var(--color-foreground);
     background-color: var(--color-background);
   }
+}
+
+/*
+ * Dark mode overrides.
+ * Toggle by adding class="dark" to <html> or a parent element.
+ * Values are inverted from the light palette for adequate contrast.
+ */
+@custom-variant dark (&:is(.dark *));
+
+.dark {
+  --color-primary: #d4a843;
+  --color-primary-foreground: #1a1a1a;
+
+  --color-secondary: #2a2a2a;
+  --color-secondary-foreground: #e0e0e0;
+
+  --color-accent: #3dd9c4;
+  --color-accent-foreground: #1a1a1a;
+
+  --color-destructive: #f28b8b;
+  --color-destructive-foreground: #1a1a1a;
+
+  --color-muted: #2a2a2a;
+  --color-muted-foreground: #a0a0a0;
+
+  --color-background: #1a1a1a;
+  --color-foreground: #e8e8e8;
+  --color-card: #242424;
+  --color-card-foreground: #e0e0e0;
+  --color-border: #3a3a3a;
+  --color-input: #3a3a3a;
+  --color-ring: #d4a843;
+
+  --color-gray-1: #e0e0e0;
+  --color-gray-2: #b0b0b0;
+  --color-gray-3: #898989;
+  --color-gray-4: #616161;
+  --color-gray-5: #3a3a3a;
+
+  --color-text-primary: #e8e8e8;
+  --color-text-secondary: #b0b0b0;
 }

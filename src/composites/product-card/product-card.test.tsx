@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { createRef } from "react";
+import { axe } from "vitest-axe";
 import { ProductCard } from "./product-card";
 
 describe("ProductCard", () => {
@@ -76,5 +77,10 @@ describe("ProductCard", () => {
       <ProductCard {...defaultProps} className="test-class" />
     );
     expect(container.firstChild).toHaveClass("test-class");
+  });
+
+  it("has no accessibility violations", async () => {
+    const { container } = render(<ProductCard {...defaultProps} />);
+    expect(await axe(container)).toHaveNoViolations();
   });
 });
