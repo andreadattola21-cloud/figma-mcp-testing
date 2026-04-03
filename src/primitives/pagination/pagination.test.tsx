@@ -39,7 +39,7 @@ describe("Pagination", () => {
   it("applies active variant class to current page", () => {
     render(<Pagination {...defaultProps} activePage={1} />);
     const btn1 = screen.getByRole("button", { name: "1" });
-    expect(btn1.className).toContain("bg-[#B88E2F]");
+    expect(btn1.className).toContain("bg-primary");
   });
 
   it("applies inactive variant class to other pages", () => {

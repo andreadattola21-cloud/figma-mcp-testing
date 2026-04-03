@@ -9,13 +9,13 @@ import { Badge } from "@/primitives/badge";
  * Maps to Figma "Featured Products" component.
  */
 const productCardVariants = cva(
-  "group relative flex flex-col overflow-hidden bg-background transition-shadow hover:shadow-lg",
+  "group relative flex w-full flex-col overflow-hidden bg-background transition-shadow hover:shadow-lg",
   {
     variants: {
       size: {
-        sm: "w-[240px]",
-        md: "w-[285px]",
-        lg: "w-[340px]",
+        sm: "max-w-[240px]",
+        md: "max-w-[285px]",
+        lg: "max-w-[340px]",
       },
     },
     defaultVariants: {
@@ -133,7 +133,7 @@ function ProductCardContent({
         <img
           src={imageSrc}
           alt={imageAlt}
-          className="aspect-[285/301] w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          className="aspect-[19/20] w-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
         {badge && (
           <Badge
@@ -144,6 +144,31 @@ function ProductCardContent({
             {badge.text}
           </Badge>
         )}
+
+        {/* Hover overlay — Figma: #3A3A3A at 72% opacity with centered CTA + actions */}
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 bg-gray-1/[0.72] opacity-0 transition-opacity group-hover:opacity-100">
+          <button
+            type="button"
+            className="h-12 w-[202px] bg-white font-poppins text-base font-semibold leading-snug text-primary"
+            aria-label={`Add ${name} to cart`}
+          >
+            Add to cart
+          </button>
+          <div className="flex items-center gap-5">
+            <button type="button" className="flex items-center gap-0.5" aria-label={`Share ${name}`}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="white" aria-hidden="true"><path d="M11 2.5a1 1 0 0 1 1-1h4v4a1 1 0 1 1-2 0V4.414l-3.293 3.293a1 1 0 0 1-1.414-1.414L12.586 3H11.5a1 1 0 0 1-1-1zM1 4a1 1 0 0 1 1-1h4a1 1 0 0 1 0 2H3v9h9v-3a1 1 0 1 1 2 0v4a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4z" /></svg>
+              <span className="font-poppins text-base font-semibold leading-snug text-white">Share</span>
+            </button>
+            <button type="button" className="flex items-center gap-0.5" aria-label={`Compare ${name}`}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="white" aria-hidden="true"><path d="M5 1v14l3-3 3 3V1H5zM3 1v14l3-3 3 3V1H3z" /></svg>
+              <span className="font-poppins text-base font-semibold leading-snug text-white">Compare</span>
+            </button>
+            <button type="button" className="flex items-center gap-0.5" aria-label={`Like ${name}`}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="white" strokeWidth="1.5" aria-hidden="true"><path d="M8 14s-5.5-3.5-5.5-7.5A3.5 3.5 0 0 1 8 4a3.5 3.5 0 0 1 5.5 2.5C13.5 10.5 8 14 8 14z" /></svg>
+              <span className="font-poppins text-base font-semibold leading-snug text-white">Like</span>
+            </button>
+          </div>
+        </div>
       </div>
       <div className="flex flex-col gap-2 bg-secondary p-4">
         <h3 className="truncate text-2xl font-semibold text-card-foreground">

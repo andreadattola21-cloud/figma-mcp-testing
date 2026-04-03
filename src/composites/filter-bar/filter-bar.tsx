@@ -43,7 +43,7 @@ const FilterBar = React.forwardRef<HTMLElement, FilterBarProps>(
     return (
       <section
         className={cn(
-          "flex h-[100px] w-full items-center justify-between bg-[#F9F1E7] px-[97px]",
+          "flex h-[100px] w-full items-center justify-between bg-[#F9F1E7] px-4 md:px-8 lg:px-12 xl:px-[97px]",
           className
         )}
         ref={ref}
@@ -53,49 +53,49 @@ const FilterBar = React.forwardRef<HTMLElement, FilterBarProps>(
         <div className="flex items-center">
           <button
             type="button"
-            className="flex items-center gap-[12px]"
+            className="flex items-center gap-3"
             aria-label="Filter products"
           >
             <img src={filterIcon} alt="" className="size-[25px]" />
-            <span className="font-poppins text-[20px] leading-normal text-black">
+            <span className="font-poppins text-base leading-normal text-foreground md:text-xl">
               Filter
             </span>
           </button>
 
-          <button type="button" className="ml-[46px]" aria-label="Grid view">
+          <button type="button" className="ml-6 hidden md:block lg:ml-[46px]" aria-label="Grid view">
             <img src={gridIcon} alt="" className="size-[28px]" />
           </button>
 
-          <button type="button" className="ml-[24px]" aria-label="List view">
+          <button type="button" className="ml-4 hidden md:block lg:ml-6" aria-label="List view">
             <img src={listIcon} alt="" className="size-[24px]" />
           </button>
 
-          <div className="ml-[30px] h-[37px] w-px bg-black" />
+          <div className="ml-4 hidden h-[37px] w-px bg-foreground md:block lg:ml-[30px]" />
 
-          <span className="ml-[34px] font-poppins text-[16px] leading-normal text-black">
+          <span className="ml-4 hidden font-poppins text-base leading-normal text-foreground md:inline lg:ml-[34px]">
             {resultsText}
           </span>
         </div>
 
         {/* Right group */}
-        <div className="flex items-center gap-[29px]">
-          <div className="flex items-center gap-[17px]">
-            <span className="font-poppins text-[20px] leading-normal text-black">
+        <div className="flex items-center gap-4 lg:gap-[29px]">
+          <div className="hidden items-center gap-3 md:flex lg:gap-[17px]">
+            <span className="font-poppins text-base leading-normal text-foreground lg:text-xl">
               Show
             </span>
             <div className="flex size-[55px] items-center justify-center bg-white">
-              <span className="font-poppins text-[20px] leading-normal text-[#9F9F9F]">
+              <span className="font-poppins text-base leading-normal text-muted-foreground lg:text-xl">
                 {showCount}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-[17px]">
-            <span className="font-poppins text-[20px] leading-normal text-black">
+          <div className="flex items-center gap-3 lg:gap-[17px]">
+            <span className="hidden font-poppins text-base leading-normal text-foreground md:inline lg:text-xl">
               Short by
             </span>
-            <div className="flex h-[55px] w-[188px] items-center bg-white pl-[30px]">
-              <span className="font-poppins text-[20px] leading-normal text-[#9F9F9F]">
+            <div className="flex h-[55px] w-[120px] items-center bg-white pl-4 md:w-[188px] md:pl-[30px]">
+              <span className="font-poppins text-base leading-normal text-muted-foreground lg:text-xl">
                 {sortLabel}
               </span>
             </div>

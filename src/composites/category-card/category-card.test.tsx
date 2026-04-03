@@ -41,10 +41,10 @@ describe("CategoryCard", () => {
     const { container, rerender } = render(
       <CategoryCard {...defaultProps} size="sm" />
     );
-    expect(container.firstChild).toHaveClass("w-[280px]");
+    expect(container.firstChild).toHaveClass("max-w-[280px]");
 
     rerender(<CategoryCard {...defaultProps} size="lg" />);
-    expect(container.firstChild).toHaveClass("w-[480px]");
+    expect(container.firstChild).toHaveClass("max-w-[480px]");
   });
 
   it("has no accessibility violations", async () => {

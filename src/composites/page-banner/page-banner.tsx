@@ -27,7 +27,7 @@ const PageBanner = React.forwardRef<HTMLElement, PageBannerProps>(
     return (
       <section
         className={cn(
-          "relative h-[316px] w-full overflow-hidden",
+          "relative h-[200px] w-full overflow-hidden md:h-[260px] lg:h-[316px]",
           className
         )}
         ref={ref}
@@ -40,10 +40,10 @@ const PageBanner = React.forwardRef<HTMLElement, PageBannerProps>(
         />
 
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <h1 className="font-poppins text-[48px] font-medium leading-normal text-black">
+          <h1 className="font-poppins text-3xl font-medium leading-normal text-foreground md:text-4xl lg:text-[48px]">
             {title}
           </h1>
-          <div className="mt-[2px]">
+          <div className="mt-0.5">
             <Breadcrumb items={breadcrumbs} />
           </div>
         </div>

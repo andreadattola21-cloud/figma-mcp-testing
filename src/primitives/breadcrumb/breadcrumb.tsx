@@ -62,7 +62,7 @@ const Breadcrumb = React.forwardRef<HTMLElement, BreadcrumbProps>(
                 <li>
                   {isLast || !item.href ? (
                     <span
-                      className="font-poppins text-[16px] font-light leading-normal text-black"
+                      className="font-poppins text-sm font-light leading-normal text-foreground md:text-base"
                       aria-current="page"
                     >
                       {item.label}
@@ -70,7 +70,7 @@ const Breadcrumb = React.forwardRef<HTMLElement, BreadcrumbProps>(
                   ) : (
                     <a
                       href={item.href}
-                      className="font-poppins text-[16px] font-medium leading-normal text-black"
+                      className="font-poppins text-sm font-medium leading-normal text-foreground md:text-base"
                     >
                       {item.label}
                     </a>

@@ -61,6 +61,23 @@ Update the corresponding files in `src/tokens/`:
 - `typography.ts` — Font families, sizes, weights
 - `spacing.ts` — Spacing scale
 
+### Step 4b — Extract Spacing Tokens
+Figma designs contain recurring spacing values (padding, gaps, margins). Extract these and map to the Tailwind spacing scale:
+
+1. **Identify recurring spacing values** from the Figma design (e.g., 16px, 24px, 32px, 48px, 100px for container padding).
+2. **Map to Tailwind scale** where possible: 16px → `4`, 24px → `6`, 32px → `8`, 48px → `12`, 64px → `16`.
+3. **Add custom spacing tokens** to `globals.css` under `@theme inline` for values not on the Tailwind scale that repeat across the design (e.g., container padding at desktop):
+   ```css
+   @theme inline {
+     --spacing-container-sm: 1rem;      /* 16px — mobile */
+     --spacing-container-md: 2rem;      /* 32px — tablet */
+     --spacing-container-lg: 3rem;      /* 48px — small desktop */
+     --spacing-container-xl: 6.25rem;   /* 100px — desktop */
+   }
+   ```
+4. **Update `src/tokens/spacing.ts`** with the same values.
+5. **Prefer Tailwind scale** (`gap-8`) over arbitrary values (`gap-[32px]`) when the value aligns to a standard step. Use arbitrary `[Npx]` only for values that don't align to the 4px/8px scale.
+
 ### Step 5 — Verify Consistency
 - CSS custom properties in `globals.css` must match TypeScript token files
 - All color values must be in both places
@@ -72,7 +89,7 @@ Update the corresponding files in `src/tokens/`:
 |---|---|---|
 | Colors | `src/styles/globals.css` → `@theme inline` | `src/tokens/colors.ts` |
 | Typography | `src/styles/globals.css` → `@theme inline` | `src/tokens/typography.ts` |
-| Spacing | Tailwind defaults + overrides | `src/tokens/spacing.ts` |
+| Spacing | `src/styles/globals.css` → `@theme inline` + Tailwind defaults | `src/tokens/spacing.ts` |
 
 ### Step 6 — Update Lessons Learned
 If any issues were encountered and resolved during token extraction, update `.github/skills/extract-tokens/references/lessons-learned.md`.

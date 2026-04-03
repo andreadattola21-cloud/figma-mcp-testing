@@ -96,6 +96,59 @@ description: 'Styling and composition rules for design system components. Enforc
 <main className="mx-auto w-[1440px]">
 ```
 
+### Spacing Scale Preference
+```tsx
+// CORRECT — Tailwind scale for standard values
+<div className="flex gap-8">   {/* 32px */}
+<div className="px-6">         {/* 24px */}
+<div className="py-12">        {/* 48px */}
+
+// WRONG — arbitrary value when standard scale exists
+<div className="flex gap-[32px]">
+<div className="px-[24px]">
+<div className="py-[48px]">
+
+// OK — arbitrary for values NOT on the 4px/8px scale
+<div className="gap-[75px]">   {/* no Tailwind equivalent */}
+<div className="px-[100px]">   {/* only at xl: breakpoint */}
+```
+
+### Responsive Padding (Container-Level)
+```tsx
+// CORRECT — responsive padding that scales down
+<section className="px-4 md:px-8 lg:px-12 xl:px-[100px]">
+
+// WRONG — fixed desktop padding at all viewports
+<section className="px-[100px]">
+```
+
+### Section Heights
+```tsx
+// CORRECT — atomic component with fixed height
+<header className="flex h-[100px] w-full items-center">
+<div className="h-[316px] w-full"> {/* PageBanner */}
+
+// CORRECT — content section with auto height
+<section className="w-full py-12 lg:py-16">
+  <Grid cols={1} md={2} lg={4}>{/* auto-height grid */}</Grid>
+</section>
+
+// WRONG — fixed height on content sections (breaks with dynamic content)
+<section className="h-[1084px] w-full">
+<section className="h-[685px] w-full">
+```
+
+### Responsive Grid
+```tsx
+// CORRECT — responsive grid with breakpoints
+<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+  <Card className="w-full" />
+
+// WRONG — hardcoded columns, fixed-width children
+<div className="grid grid-cols-4 gap-[32px]">
+  <Card className="w-[285px]" />
+```
+
 ### Price / Currency Text
 ```tsx
 // CORRECT — prevents wrapping
@@ -109,4 +162,42 @@ description: 'Styling and composition rules for design system components. Enforc
   <span>{price}</span>
   <span className="line-through">{originalPrice}</span>
 </div>
+```
+
+### Responsive Typography
+```tsx
+// CORRECT — heading scales down on mobile
+<h2 className="text-2xl md:text-3xl lg:text-[40px] font-bold">
+
+// WRONG — fixed desktop font size at all viewports
+<h2 className="text-[40px] font-bold">
+
+// CORRECT — body text responsive
+<p className="text-sm md:text-base">
+
+// WRONG — fixed body text
+<p className="text-[16px]">
+```
+
+### Image Aspect Ratios
+```tsx
+// CORRECT — semantic or proportional ratio
+<img className="w-full aspect-[3/4] object-cover" />
+<img className="w-full aspect-square object-cover" />
+
+// WRONG — pixel-based ratio from Figma
+<img className="w-full aspect-[285/301] object-cover" />
+<img className="w-full aspect-[381/480] object-cover" />
+```
+
+### Section Spacing (Page Composition)
+```tsx
+// CORRECT — gap on parent flex or padding on sections
+<main className="flex flex-col gap-14 lg:gap-16">
+  <section className="py-12 lg:py-16">{/* content */}</section>
+</main>
+
+// WRONG — empty spacer divs
+<div className="h-[56px]" aria-hidden="true" />
+<div className="h-[69px]" aria-hidden="true" />
 ```

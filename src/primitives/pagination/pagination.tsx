@@ -8,16 +8,16 @@ import { cn } from "@/utils/cn";
  * Maps to Figma pagination component: rounded-[10px] buttons.
  */
 const paginationVariants = cva(
-  "flex items-center justify-center rounded-[10px] font-poppins text-[20px] leading-normal transition-colors",
+  "flex items-center justify-center rounded-[10px] font-poppins text-sm leading-normal transition-colors md:text-xl",
   {
     variants: {
       variant: {
-        active: "bg-[#B88E2F] text-white",
-        inactive: "bg-[#F9F1E7] text-black",
+        active: "bg-primary text-primary-foreground",
+        inactive: "bg-[#F9F1E7] text-foreground",
       },
       size: {
-        md: "size-[60px]",
-        next: "h-[60px] w-[98px] font-light",
+        md: "size-10 md:size-[60px]",
+        next: "h-10 w-16 font-light md:h-[60px] md:w-[98px]",
       },
     },
     defaultVariants: {
@@ -52,7 +52,7 @@ const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
     return (
       <nav
         aria-label="Pagination"
-        className={cn("flex items-center justify-center gap-[38px]", className)}
+        className={cn("flex items-center justify-center gap-4 md:gap-[38px]", className)}
         ref={ref}
         {...props}
       >

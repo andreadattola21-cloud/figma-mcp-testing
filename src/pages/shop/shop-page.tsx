@@ -2,11 +2,13 @@
 import * as React from "react";
 import { Header } from "@/layouts/header";
 import { Footer } from "@/layouts/footer";
+import { Container } from "@/layouts/container";
+import { Grid } from "@/layouts/grid";
 import { PageBanner } from "@/composites/page-banner";
 import { FilterBar } from "@/composites/filter-bar";
 import { FeaturesBar } from "@/composites/features-bar";
+import { ProductCard } from "@/composites/product-card";
 import { Pagination } from "@/primitives/pagination";
-import { cn } from "@/utils/cn";
 import {
   imgShopBanner,
   imgFilterIcon,
@@ -16,9 +18,6 @@ import {
   imgProductLeviosa,
   imgProductLolito,
   imgProductRespira,
-  imgShareIcon,
-  imgCompareIcon,
-  imgLikeIcon,
   imgTrophyIcon,
   imgGuaranteeIcon,
   imgShippingIcon,
@@ -41,43 +40,48 @@ import {
 // Product data
 // ============================================================================
 interface ShopProduct {
-  image: string;
+  imageSrc: string;
+  imageAlt: string;
   name: string;
   description: string;
   price: string;
   originalPrice?: string;
-  badge?: { type: "discount" | "new"; value: string };
+  badge?: { text: string; variant: "destructive" | "accent" | "default" };
 }
 
 const PRODUCTS: ShopProduct[] = [
   {
-    image: imgProductSyltherine,
+    imageSrc: imgProductSyltherine,
+    imageAlt: "Syltherine cafe chair",
     name: "Syltherine",
     description: "Stylish cafe chair",
     price: "Rp 2.500.000",
     originalPrice: "Rp 3.500.000",
-    badge: { type: "discount", value: "-30%" },
+    badge: { text: "-30%", variant: "destructive" },
   },
   {
-    image: imgProductLeviosa,
+    imageSrc: imgProductLeviosa,
+    imageAlt: "Leviosa cafe chair",
     name: "Leviosa",
     description: "Stylish cafe chair",
     price: "Rp 2.500.000",
   },
   {
-    image: imgProductLolito,
+    imageSrc: imgProductLolito,
+    imageAlt: "Lolito luxury sofa",
     name: "Lolito",
     description: "Luxury big sofa",
     price: "Rp 7.000.000",
     originalPrice: "Rp 14.000.000",
-    badge: { type: "discount", value: "-50%" },
+    badge: { text: "-50%", variant: "destructive" },
   },
   {
-    image: imgProductRespira,
+    imageSrc: imgProductRespira,
+    imageAlt: "Respira bar table and stool",
     name: "Respira",
     description: "Outdoor bar table and stool",
     price: "Rp 500.000",
-    badge: { type: "new", value: "New" },
+    badge: { text: "New", variant: "accent" },
   },
 ];
 
@@ -91,89 +95,13 @@ const FEATURES = [
 ];
 
 // ============================================================================
-// ProductCard — Page-specific with hover overlay
-// ============================================================================
-function ProductCard({
-  image,
-  name,
-  description,
-  price,
-  originalPrice,
-  badge,
-}: ShopProduct) {
-  return (
-    <div className="group relative h-[446px] w-[285px]">
-      <div className="absolute left-0 top-0 h-[301px] w-[285px] overflow-hidden">
-        <img src={image} alt={name} className="size-full object-cover" />
-      </div>
-
-      {badge && (
-        <div
-          className={cn(
-            "absolute right-[24px] top-[24px] flex size-[48px] items-center justify-center rounded-full",
-            badge.type === "discount" ? "bg-[#E97171]" : "bg-[#2EC1AC]"
-          )}
-        >
-          <span className="font-poppins text-[16px] font-medium leading-[1.5] text-white">
-            {badge.value}
-          </span>
-        </div>
-      )}
-
-      <div className="absolute bottom-0 left-0 right-0 top-[301px] bg-[#F4F5F7] px-[16px] pb-[30px] pt-[16px]">
-        <h3 className="font-poppins text-[24px] font-semibold leading-[1.2] text-[#3A3A3A]">
-          {name}
-        </h3>
-        <p className="mt-[4px] font-poppins text-[16px] font-medium leading-[1.5] text-[#898989]">
-          {description}
-        </p>
-        <div className="mt-[8px] flex items-center gap-[16px] whitespace-nowrap">
-          <span className="font-poppins text-[20px] font-semibold leading-[1.5] text-[#3A3A3A]">
-            {price}
-          </span>
-          {originalPrice && (
-            <span className="font-poppins text-[16px] leading-[1.5] text-[#B0B0B0] line-through">
-              {originalPrice}
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Hover overlay */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-[24px] bg-[#3A3A3A]/[0.72] opacity-0 transition-opacity group-hover:opacity-100">
-        <button
-          type="button"
-          className="h-[48px] w-[202px] bg-white font-poppins text-[16px] font-semibold leading-[1.5] text-[#B88E2F]"
-        >
-          Add to cart
-        </button>
-        <div className="flex items-center gap-[20px]">
-          <button type="button" className="flex items-center gap-[2px]">
-            <img src={imgShareIcon} alt="" className="size-[16px]" />
-            <span className="font-poppins text-[16px] font-semibold leading-[1.5] text-white">Share</span>
-          </button>
-          <button type="button" className="flex items-center gap-[2px]">
-            <img src={imgCompareIcon} alt="" className="size-[16px]" />
-            <span className="font-poppins text-[16px] font-semibold leading-[1.5] text-white">Compare</span>
-          </button>
-          <button type="button" className="flex items-center gap-[2px]">
-            <img src={imgLikeIcon} alt="" className="size-[16px]" />
-            <span className="font-poppins text-[16px] font-semibold leading-[1.5] text-white">Like</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ============================================================================
 // ShopPage — Composed from design system components
 // ============================================================================
 export function ShopPage() {
   const [activePage, setActivePage] = React.useState(1);
 
   return (
-    <main className="w-full overflow-x-hidden bg-white">
+    <main className="flex w-full flex-col overflow-x-hidden bg-white">
       <Header />
       <PageBanner
         title="Shop"
@@ -191,29 +119,35 @@ export function ShopPage() {
         showCount={16}
         sortLabel="Default"
       />
-      {/* Figma: product grid at y=563, filter ends at y=517 → gap=46px */}
-      <div className="h-[46px]" aria-hidden="true" />
 
       {/* Product Grid */}
-      <section className="w-full bg-white">
-        <div className="mx-auto max-w-[1440px] px-[99px] pt-[17px]">
-          <div className="grid grid-cols-4 gap-x-[32px] gap-y-[40px]">
+      <section className="w-full bg-white py-8 lg:py-12">
+        <Container>
+          <Grid cols={1} sm={2} md={3} lg={4} gap="8">
             {ALL_PRODUCTS.map((product, index) => (
-              <ProductCard key={`${product.name}-${index}`} {...product} />
+              <ProductCard
+                key={`${product.name}-${index}`}
+                imageSrc={product.imageSrc}
+                imageAlt={product.imageAlt}
+                name={product.name}
+                description={product.description}
+                price={product.price}
+                originalPrice={product.originalPrice}
+                badge={product.badge}
+                size={null}
+              />
             ))}
-          </div>
-        </div>
+          </Grid>
+        </Container>
       </section>
 
       <Pagination
         totalPages={3}
         activePage={activePage}
         onPageChange={setActivePage}
-        className="pt-[40px] pb-[46px]"
+        className="py-8 lg:py-12"
       />
 
-      {/* Figma gap before features */}
-      <div className="h-[85px]" aria-hidden="true" />
       <FeaturesBar features={FEATURES} />
       <Footer />
     </main>

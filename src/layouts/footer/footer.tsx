@@ -18,20 +18,20 @@ const Footer = React.forwardRef<HTMLElement, FooterProps>(
     return (
       <footer
         className={cn(
-          "w-full border-t border-black/15 bg-white",
+          "w-full border-t border-border bg-white",
           className
         )}
         ref={ref}
         {...props}
       >
         {/* Main content row */}
-        <div className="flex flex-wrap justify-between px-[100px] pt-[48px] pb-[50px]">
+        <div className="flex flex-col gap-8 px-4 pt-12 pb-10 md:flex-row md:flex-wrap md:justify-between md:gap-[50px] md:px-8 lg:px-12 xl:px-[100px]">
           {/* Company info column */}
-          <div className="flex flex-col gap-[50px]">
-            <h2 className="font-poppins text-[24px] font-bold leading-normal text-black">
+          <div className="flex flex-col gap-8 md:gap-[50px]">
+            <h2 className="font-poppins text-xl font-bold leading-normal text-foreground md:text-2xl">
               Funiro.
             </h2>
-            <address className="w-[285px] font-poppins text-[16px] not-italic leading-normal text-[#9F9F9F]">
+            <address className="max-w-[285px] font-poppins text-sm not-italic leading-normal text-muted-foreground md:text-base">
               400 University Drive Suite 200 Coral Gables,
               <br />
               FL 33134 USA
@@ -39,32 +39,32 @@ const Footer = React.forwardRef<HTMLElement, FooterProps>(
           </div>
 
           {/* Links column */}
-          <div className="flex flex-col gap-[50px]">
-            <span className="font-poppins text-[16px] font-medium leading-normal text-[#9F9F9F]">
+          <div className="flex flex-col gap-6 md:gap-[50px]">
+            <span className="font-poppins text-base font-medium leading-normal text-muted-foreground">
               Links
             </span>
-            <nav aria-label="Links" className="flex flex-col gap-[46px]">
+            <nav aria-label="Links" className="flex flex-col gap-4 md:gap-[46px]">
               <a
                 href="#/"
-                className="font-poppins text-[16px] font-medium leading-normal text-black"
+                className="font-poppins text-sm font-medium leading-normal text-foreground md:text-base"
               >
                 Home
               </a>
               <a
                 href="#/shop"
-                className="font-poppins text-[16px] font-medium leading-normal text-black"
+                className="font-poppins text-sm font-medium leading-normal text-foreground md:text-base"
               >
                 Shop
               </a>
               <a
                 href="#/about"
-                className="font-poppins text-[16px] font-medium leading-normal text-black"
+                className="font-poppins text-sm font-medium leading-normal text-foreground md:text-base"
               >
                 About
               </a>
               <a
                 href="#/contact"
-                className="font-poppins text-[16px] font-medium leading-normal text-black"
+                className="font-poppins text-sm font-medium leading-normal text-foreground md:text-base"
               >
                 Contact
               </a>
@@ -72,26 +72,26 @@ const Footer = React.forwardRef<HTMLElement, FooterProps>(
           </div>
 
           {/* Help column */}
-          <div className="flex flex-col gap-[50px]">
-            <span className="font-poppins text-[16px] font-medium leading-normal text-[#9F9F9F]">
+          <div className="flex flex-col gap-6 md:gap-[50px]">
+            <span className="font-poppins text-base font-medium leading-normal text-muted-foreground">
               Help
             </span>
-            <nav aria-label="Help" className="flex flex-col gap-[46px]">
+            <nav aria-label="Help" className="flex flex-col gap-4 md:gap-[46px]">
               <a
                 href="#/payment"
-                className="font-poppins text-[16px] font-medium leading-normal text-black"
+                className="font-poppins text-sm font-medium leading-normal text-foreground md:text-base"
               >
                 Payment Options
               </a>
               <a
                 href="#/returns"
-                className="font-poppins text-[16px] font-medium leading-normal text-black"
+                className="font-poppins text-sm font-medium leading-normal text-foreground md:text-base"
               >
                 Returns
               </a>
               <a
                 href="#/privacy"
-                className="font-poppins text-[16px] font-medium leading-normal text-black"
+                className="font-poppins text-sm font-medium leading-normal text-foreground md:text-base"
               >
                 Privacy Policies
               </a>
@@ -99,20 +99,20 @@ const Footer = React.forwardRef<HTMLElement, FooterProps>(
           </div>
 
           {/* Newsletter column */}
-          <div className="flex flex-col gap-[50px]">
-            <span className="font-poppins text-[16px] font-medium leading-normal text-[#9F9F9F]">
+          <div className="flex flex-col gap-6 md:gap-[50px]">
+            <span className="font-poppins text-base font-medium leading-normal text-muted-foreground">
               Newsletter
             </span>
-            <div className="flex items-end gap-[11px]">
+            <div className="flex items-end gap-3">
               <input
                 type="email"
                 placeholder="Enter Your Email Address"
-                className="w-[200px] border-b border-black bg-transparent pb-[4px] font-poppins text-[14px] leading-normal text-[#9F9F9F] placeholder:text-[#9F9F9F] focus:outline-none"
+                className="w-[200px] border-b border-foreground bg-transparent pb-1 font-poppins text-sm leading-normal text-muted-foreground placeholder:text-muted-foreground focus:outline-none"
                 aria-label="Email address for newsletter"
               />
               <button
                 type="submit"
-                className="border-b border-black pb-[4px] font-poppins text-[14px] font-medium leading-normal text-black"
+                className="border-b border-foreground pb-1 font-poppins text-sm font-medium leading-normal text-foreground"
               >
                 SUBSCRIBE
               </button>
@@ -121,8 +121,8 @@ const Footer = React.forwardRef<HTMLElement, FooterProps>(
         </div>
 
         {/* Divider + copyright */}
-        <div className="mx-[100px] border-t border-[#D8D8D8]" />
-        <p className="px-[102px] py-[35px] font-poppins text-[16px] leading-normal text-black">
+        <div className="mx-4 border-t border-border md:mx-8 lg:mx-12 xl:mx-[100px]" />
+        <p className="px-4 py-8 font-poppins text-sm leading-normal text-foreground md:px-8 md:text-base lg:px-12 xl:px-[102px]">
           2023 furino. All rights reverved
         </p>
       </footer>

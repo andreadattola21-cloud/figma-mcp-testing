@@ -9,10 +9,13 @@ The primary goals are **scalability** and **maintainability**.
 - `src/tokens/` — Design tokens extracted from Figma (colors, typography, spacing)
 - `src/primitives/` — Base components (Button, Input, Badge, Breadcrumb, Pagination, etc.)
 - `src/composites/` — Composed components built from primitives (Card, PageBanner, FeaturesBar, FilterBar, etc.)
-- `src/layouts/` — Layout components (Header, Footer, Container, Grid, Stack, etc.)
+- `src/layouts/` — Layout primitives and structural components:
+  - **Container** — responsive max-width wrapper with breakpoint-aware padding
+  - **Grid** — responsive column grid with breakpoint props
+  - **Header, Footer** — page-level structural components
 - `src/pages/` — Full page compositions built from DS components (HomePage, ShopPage, etc.)
 - `src/utils/` — Utilities (`cn()` for class merging)
-- `src/styles/globals.css` — Tailwind theme with CSS custom properties
+- `src/styles/globals.css` — Tailwind theme with CSS custom properties (colors, typography, spacing tokens)
 
 ## Component Pattern (ALWAYS follow this)
 Every component MUST use this exact pattern:
@@ -57,20 +60,81 @@ export { Component, componentVariants, type ComponentProps };
 - **NEVER use manual `dark:` overrides** — use CSS custom properties from tokens.
 - **Use `truncate` shorthand** — not `overflow-hidden text-ellipsis whitespace-nowrap`.
 - **Use `flex flex-col gap-*` for vertical stacks**.
+- **Prefer Tailwind spacing scale** over arbitrary values when a standard step exists — `gap-8` (32px) not `gap-[32px]`, `p-6` (24px) not `p-[24px]`. Use arbitrary `[Npx]` only for values that don't align to the 4px/8px scale.
+- **ALWAYS use semantic color tokens in DS components** (primitives, composites, layouts). Exact hex values (`text-[#3A3A3A]`) are acceptable ONLY in page-level compositions when the Figma design uses a one-off color not worth tokenizing.
 
 ## Responsive Layout Rules (CRITICAL)
+
+### Breakpoint Strategy
+Figma designs target a fixed canvas (typically 1440px). This is the **desktop reference** — not a fixed CSS width. Use Tailwind breakpoints to adapt layout for smaller viewports:
+
+| Breakpoint | Width | Target |
+|---|---|---|
+| `sm:` | 640px | Mobile landscape |
+| `md:` | 768px | Tablet |
+| `lg:` | 1024px | Small desktop |
+| `xl:` | 1280px | Desktop |
+| `2xl:` | 1536px | Large desktop |
+
+Design in **mobile-first**: base classes = mobile, add `md:`, `lg:`, `xl:` for larger screens.
+
+### Component Sizing
 - **DS components MUST use `w-full`** — they fill their parent container. NEVER hardcode `w-[1440px]`.
 - **Page containers use `w-full max-w-[1440px] mx-auto`** — responsive with cap at design width.
-- **Horizontal layout uses flexbox** — `flex items-center justify-between px-[...]` NOT absolute positioning with pixel offsets.
-- **Fixed heights are acceptable** — `h-[100px]` for header, `h-[316px]` for banner, etc.
-- **Fixed padding is acceptable inside flex layouts** — `px-[100px]`, `gap-[75px]`, etc.
+- **Horizontal layout uses flexbox** — `flex items-center justify-between` NOT absolute positioning.
+
+### Heights
+- **Atomic components** (Header, PageBanner, FilterBar): fixed height is acceptable — `h-[100px]`, `h-[316px]`.
+- **Page sections** (product grids, content areas, feature sections): MUST use **auto height** driven by content. Use `py-*` padding for vertical spacing, NOT fixed `h-[Npx]`. Fixed section heights break when content changes or viewport shrinks.
+- **min-h-* is acceptable** for sections that need a minimum visual presence — `min-h-[400px]` not `h-[400px]`.
+
+### Spacing & Padding
+- **Prefer Tailwind scale** for standard values: `px-4` (16px), `px-8` (32px), `px-12` (48px), `py-16` (64px).
+- **Use responsive padding** for container-level spacing: `px-4 md:px-8 lg:px-12 xl:px-[100px]` — NOT just `px-[100px]`.
+- **Arbitrary values** (`px-[100px]`, `gap-[75px]`) are acceptable ONLY when they match a specific Figma measurement that doesn't align to the Tailwind scale AND are wrapped in a responsive breakpoint or used inside a layout primitive.
+
+### Layout Primitives
+Use layout primitives from `src/layouts/` to encapsulate responsive patterns:
+- **Container** — `w-full max-w-[1440px] mx-auto` with responsive padding. Eliminates repeating the `mx-auto max-w-[1440px] px-[...]` pattern in every page section.
+- **Grid** — Responsive column grid. Eliminates hardcoded `grid-cols-4` that breaks on small screens. Example: `cols={1} md={2} lg={4}`.
+
+### Other Rules
 - **Absolute positioning is only for overlays** — badges on images, hover overlays, decorative elements.
 - **Price/currency text**: always use `whitespace-nowrap` when multiple values must stay on one line.
+- **Product/category card widths**: NEVER use fixed `w-[285px]`. Cards should fill their grid cell with `w-full`.
+
+### Responsive Typography
+- Headings MUST scale down on mobile: `text-2xl md:text-3xl lg:text-[40px]`, NOT just `text-[40px]`.
+- Body text: `text-sm md:text-base` for smaller viewports.
+- Use Tailwind text scale where possible (`text-xl`, `text-2xl`, `text-3xl`). Use exact `text-[Npx]` only for Figma values not on scale.
+
+### Responsive Collapse Patterns
+- **Header**: Nav links visible on `lg:` and above. On mobile, collapse to hamburger menu icon. Action icons can reduce gap: `gap-4 lg:gap-[45px]`.
+- **Footer**: Columns stack vertically on mobile. Use `flex flex-col md:flex-row flex-wrap`. Reduce gaps: `gap-8 md:gap-[50px]`.
+- **FeaturesBar**: Features stack vertically on mobile: `flex flex-col md:flex-row`. Reduce icon sizes on mobile.
+- **FilterBar**: Simplify controls on mobile. Hide secondary labels, reduce padding.
+
+### Image Handling
+- **Responsive images**: Always use `w-full object-cover` with an aspect ratio constraint (`aspect-[3/4]`, `aspect-video`, etc.).
+- **Aspect ratios**: Use semantic ratios when possible (`aspect-square`, `aspect-video`). For custom ratios, use proportional values (`aspect-[3/4]`) NOT pixel-based (`aspect-[285/301]`).
+- **Asset management**: Figma export URLs expire. Store production images in `public/` or a CDN. Name files semantically (`hero-banner.webp`, not `rectangle-36.png`).
+
+### Carousel / Slider Responsive
+- Carousel step size and viewport width MUST be computed dynamically from container width, NOT hardcoded pixel values like `stepPx = 824`.
+- Use `useRef` + `getBoundingClientRect()` or CSS `scroll-snap-type` for responsive carousels.
+- Dot indicators and arrows use flex layout, not absolute pixel positions from Figma.
+
+### Page Composition Pattern
+- Page sections (HeroBanner, BrowseTheRange, OurProducts, etc.) should be separate React components, defined in the same page file or extracted to `src/composites/` if reused.
+- Sections use semantic `<section>` elements with auto height driven by content.
+- Spacing between sections uses `py-*` padding on the section itself or `gap-*` on a parent flex container — NOT empty `<div className="h-[56px]">` spacer elements.
+- Each section wraps its content in a `<Container>` layout primitive for consistent max-width and responsive padding.
 
 ## Layout Positioning Rules (CRITICAL)
 - **Absolute positioning** is for placing CONTAINERS on their parent (e.g., overlay at `bottom-[24px] left-[24px]` on an image).
 - **Flexbox layout** is for content INSIDE containers. NEVER use `absolute top-[Npx]` for text inside small boxes — font rendering varies. Use `flex flex-col justify-center gap-[Npx]` instead.
 - **Dynamic-size indicators** (dots, tabs): use `flex` with `gap` instead of absolute pixel positioning, so layout stays correct when any item becomes active/selected.
+- **Responsive grids**: use `grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6` — NEVER hardcoded `grid-cols-4` without breakpoints. Children use `w-full` inside grid cells.
 - After visual implementation of pages, perform an **interaction audit**: detect carousels, tabs, accordions, dropdowns, and implement their JavaScript behavior with React state. Figma is static — interactions must be inferred and implemented.
 - After ANY JSX edit, immediately check for compile errors before moving on. Duplicate/orphan tags cause cascading errors.
 

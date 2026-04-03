@@ -18,6 +18,93 @@ Check this before starting a new component to avoid repeating mistakes.
 
 <!-- Add new lessons below this line, newest first -->
 
+### ALWAYS do impact analysis before modifying shared DS components
+**Date:** 2026-04-03
+**Problem:** When replacing the inline HomePage ProductCard with the DS composite, the hover overlay (Add to cart, Share, Compare, Like) was lost. The DS composite didn't have it because it was built for the Shop page where the overlay was not yet needed.
+**Root Cause:** The DS composite was modified (swapped into home page) without checking whether the old inline component had behaviors/features the composite lacked. No impact analysis was performed.
+**Solution:** Added the hover overlay directly to the DS `ProductCard` composite. Before doing so, performed a full impact analysis:
+1. Listed ALL consumers (Home page, Shop page, Storybook, Tests, public API)
+2. Verified Figma shows the overlay on BOTH pages → both consumers want it
+3. Checked tests: overlay buttons need `aria-label` → added with product name context
+4. Ran tests: all 11 pass including axe a11y check
+5. Verified HMR updated both pages without errors
+**Prevention:**
+- **RULE**: Before modifying ANY shared DS component, ALWAYS perform impact analysis:
+  1. `grep` all imports/usages across the codebase
+  2. For each consumer: will this change break, alter, or improve their behavior?
+  3. Check tests: will new DOM elements break existing queries or a11y checks?
+  4. Run tests AFTER the change to confirm
+- **RULE**: When replacing an inline component with a DS composite, FIRST compare feature parity. List what the inline version has that the composite lacks, and add those features to the composite BEFORE the swap.
+- **RULE**: New interactive elements (buttons, links) MUST have `aria-label` with contextual info (e.g., product name) to pass a11y checks.
+
+### Carousel items must NEVER have transition on height/aspect-ratio
+**Date:** 2026-04-03
+**Problem:** Carousel items used `transition-all duration-500` which animated the aspect-ratio change when the active item changed. This caused the background/container to visibly deform — items would shrink and grow during transition, creating a jarring visual effect.
+**Root Cause:** `transition-all` applies CSS transitions to ALL properties, including `aspect-ratio`, `height`, `width`. When the active carousel item changes from `aspect-[404/582]` to `aspect-[372/486]` (and vice versa), the height animates over 500ms — making the entire section wobble.
+**Solution:** Removed `transition-all duration-500` from individual carousel items. Only the parent flex container has `transition-transform` for the smooth slide movement. The aspect-ratio change is now instant (no transition).
+**Prevention:**
+- **RULE**: NEVER use `transition-all` on carousel items with variable heights. Only `transition-transform` on the sliding container.
+- **RULE**: If items change between two aspect-ratios (active vs inactive), the change must be **instant**, not animated.
+- **RULE**: Always test carousel slide transitions visually — check that container height doesn't jump or wobble.
+
+### Masonry/overlapping image galleries need absolute positioning, not CSS grid
+**Date:** 2026-04-03
+**Problem:** The Share section (#FuniroFurniture gallery) used a CSS grid layout which distributed images in equal-sized cells. In Figma, the images overlap with custom positions and sizes — grid layout cannot reproduce this.
+**Root Cause:** CSS Grid arranges children in a non-overlapping grid. The Figma design uses intentional overlaps (images partially off-screen, varying sizes, staggered rows). A regular grid forces all items into uniform cells.
+**Solution:** Used a relative-positioned container with `paddingBottom` for aspect-ratio, then absolutely positioned each image using percentage-based `left`, `top`, `width`, `height` derived from Figma coordinates (divided by container 1440×720). Hidden on mobile with a simple 2-col grid fallback.
+**Prevention:**
+- **RULE**: If Figma shows overlapping images at specific positions, use absolute positioning with percentage values — NOT CSS grid.
+- **RULE**: Convert Figma pixel positions to percentages: `left% = figmaLeft / containerWidth * 100`, etc.
+- **RULE**: Provide a simplified mobile fallback (2-col grid) hidden on desktop, since absolute positioning doesn't scale well on small screens.
+- **RULE**: Use `paddingBottom: "N%"` on the container to maintain the Figma aspect ratio responsively.
+
+### Carousel must use flat image list — never pair images in Fragments
+**Date:** 2026-04-03
+**Problem:** The Inspirations carousel grouped images in pairs (main + secondary per Fragment). Clicking "next" skipped 2 images instead of 1, and the main/secondary size difference was not visible because both images in each pair had similar widths (46% + 42%).
+**Root Cause:** Misinterpreted the Figma layout. In Figma, the carousel shows ONE main image (taller, with overlay) + ONE secondary (shorter, no overlay) + a peek of the next. Each "next" click should bring the secondary into the main position. The paired Fragment approach made the step jump past BOTH images.
+**Solution:**
+- Flatten all images into a single array (not paired)
+- Each image is one carousel item with consistent width (`w-[46%]`)
+- Current image gets `aspect-[404/582]` (taller, with overlay + CTA)
+- Others get `aspect-[372/486]` (shorter, no overlay)
+- Step = one item width + gap (computed from DOM via `querySelector("[data-carousel-item]").offsetWidth + 24`)
+- Use `items-start` on flex container so images align to top, making the height difference visible
+**Prevention:**
+- **RULE**: Carousel items must be a flat list. Never pair images in Fragments — this doubles the step.
+- **RULE**: Use `items-start` for carousels with variable-height items.
+- **RULE**: Compute step dynamically from actual DOM element width + gap, never from viewport percentage.
+- **RULE**: In Figma, if main image is taller than secondary, differentiate by aspect-ratio on the SAME width container.
+
+### Page ProductCard must use DS composite — never inline duplicates
+**Date:** 2026-04-03
+**Problem:** The Home page had an inline ProductCard with fixed `w-[285px]` / `h-[446px]` and absolute positioning for layout. This duplicated the existing `@/composites/product-card` and violated the "no fixed card widths" rule.
+**Root Cause:** Original implementation predated the DS ProductCard composite. When the composite was created for the Shop page, the Home page was not refactored to use it.
+**Solution:** Removed inline ProductCard component/interface. Imported and used `ProductCard` from `@/composites/product-card` with the correct props format (`imageSrc`/`imageAlt`/`badge.text`/`badge.variant` instead of `image`/`badge.type`/`badge.value`). Used `size={null}` to allow `w-full` grid fill.
+**Prevention:**
+- **RULE**: Always check if a DS composite already exists before creating inline components.
+- **RULE**: When a new DS component is created, refactor ALL pages that have inline duplicates.
+
+### Figma 1440px is the desktop reference — build responsive from it
+**Date:** 2026-04-03
+**Problem:** All pages were built for a fixed 1440px viewport: `px-[100px]` padding, `grid-cols-4` hardcoded, `h-[1084px]` fixed section heights, `w-[285px]` card widths. On any viewport ≠ 1440px, layouts overflow or break.
+**Root Cause:** Figma designs target a fixed canvas (1440px). This was treated as the only viewport instead of the desktop reference. No breakpoints, no responsive padding, no flexible grids.
+**Solution:**
+- Treat Figma 1440px as the `xl`/`2xl` breakpoint reference
+- Design mobile-first: base classes = mobile, add `md:`, `lg:`, `xl:` for larger screens
+- Use responsive padding: `px-4 md:px-8 lg:px-12 xl:px-[100px]` not just `px-[100px]`
+- Use responsive grids: `grid-cols-1 md:grid-cols-2 lg:grid-cols-4` not just `grid-cols-4`
+- Cards use `w-full` (fill grid cell), not `w-[285px]`
+- Section heights are content-driven (`py-12 lg:py-16`), not fixed (`h-[1084px]`)
+- Prefer Tailwind spacing scale (`gap-8`) over arbitrary values (`gap-[32px]`)
+- Use layout primitives (Container, Grid) to encapsulate responsive patterns
+**Prevention:**
+- **RULE**: Figma canvas width = desktop reference, NOT CSS fixed width. Always add breakpoints.
+- **RULE**: Page sections MUST use auto height driven by content. Fixed height ONLY for atomic components (Header, Banner, FilterBar).
+- **RULE**: `min-h-*` is acceptable for minimum visual presence — `min-h-[400px]` not `h-[400px]`.
+- **RULE**: Cards/items in grids MUST use `w-full`. NEVER fixed `w-[Npx]`.
+- **RULE**: Container-level padding MUST be responsive with breakpoints.
+- **RULE**: Prefer Tailwind spacing scale for values that align to the 4px/8px scale.
+
 ### DS components must use w-full, never hardcode w-[1440px]
 **Date:** 2026-04-02
 **Problem:** All DS components (Header, Footer, PageBanner, FeaturesBar, FilterBar) used `w-[1440px]`, making them non-responsive. On screens wider or narrower than 1440px, the layout broke.
@@ -30,9 +117,9 @@ Check this before starting a new component to avoid repeating mistakes.
 **Prevention:**
 - **RULE**: DS components MUST use `w-full` — they fill their parent. Never hardcode Figma frame width.
 - **RULE**: Convert absolute pixel positioning to flexbox for horizontal layout (logo/nav/actions pattern).
-- **RULE**: Page wrappers use `w-full max-w-[1440px] mx-auto` to cap and center.
-- Fixed heights (e.g., `h-[100px]` for header) are acceptable — they don't need to scale with viewport width.
-- Fixed horizontal padding (e.g., `px-[100px]`) is acceptable inside a flex layout.
+- **RULE**: Page wrappers use `w-full max-w-[1440px] mx-auto` to cap and center. Prefer the `<Container>` layout primitive.
+- Fixed heights (e.g., `h-[100px]` for header) are acceptable for atomic components only.
+- Container-level padding MUST use responsive breakpoints: `px-4 md:px-8 lg:px-12 xl:px-[100px]` — not just `px-[100px]`.
 
 ### Price text wrapping on product cards — use whitespace-nowrap
 **Date:** 2026-04-02
@@ -209,15 +296,20 @@ Check this before starting a new component to avoid repeating mistakes.
 - **ALWAYS** use `position: absolute` for complex layouts like masonry grids, not flexbox approximations.
 - **ALWAYS** annotate the computed positions in code comments showing the math (e.g., `// Figma: page_y=3559, section_y=3500 → top=59`).
 - **NEVER** use flexbox with guessed gaps as a shortcut for pixel-perfect layouts.
-- **ALWAYS** set exact section heights matching the Figma frame dimensions.
+- **NOTE**: Section heights from Figma are reference dimensions. For content sections (product grids, feature lists), use auto height with padding (`py-12 lg:py-16`) rather than fixed `h-[Npx]`. Fixed heights are acceptable only for atomic components (Header, Banner, FilterBar).
 - For font sizes, weights, colors: use the **exact** values from `get_design_context` output (e.g., `text-[32px]` not `text-3xl`).
 
-### Do not use semantic token classes when Figma specifies exact hex colors
-**Date:** 2026-04-02
+### Hex colors vs semantic tokens — depends on component layer
+**Date:** 2026-04-02 (updated 2026-04-03)
 **Problem:** Used Tailwind semantic classes like `text-gray-1`, `bg-secondary` which may not perfectly match the Figma hex values, or worse, may not exist in the theme.
 **Root Cause:** Auto-mapped Figma colors to approximate semantic tokens instead of using the exact hex codes from the design context.
-**Solution:** For pixel-perfect pages, use exact hex colors from Figma: `text-[#3A3A3A]` not `text-gray-1`, `bg-[#F4F5F7]` not `bg-secondary`. Semantic tokens are appropriate for reusable design system components, but for page-level layout fidelity, exact values prevent drift.
-**Prevention:** When building pages (not reusable components), prefer exact hex values from the Figma design context. Reserve semantic tokens for primitives/composites that need theme-ability.
+**Solution:** Use the right approach for the right layer:
+- **DS components** (primitives, composites, layouts): ALWAYS use semantic tokens (`bg-primary`, `text-foreground`, `text-muted-foreground`). If a Figma hex value doesn't have a matching token, **create the token first** then use it.
+- **Page-level compositions**: Exact hex values from Figma (`text-[#3A3A3A]`) are acceptable for one-off colors not worth tokenizing. But if a hex value matches an existing token, use the token.
+**Prevention:**
+- **RULE**: Before using an exact hex value, check if `globals.css` already has a matching semantic token.
+- **RULE**: DS components MUST use semantic tokens — this enables theming and consistency.
+- **RULE**: Page compositions MAY use exact hex for one-off Figma colors, but recurring values should be tokenized.
 
 ### Community files not accessible via MCP
 **Date:** 2026-04-02

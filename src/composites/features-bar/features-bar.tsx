@@ -34,21 +34,21 @@ const FeaturesBar = React.forwardRef<HTMLElement, FeaturesBarProps>(
     return (
       <section
         className={cn(
-          "flex h-[270px] w-full items-center justify-center bg-[#FAF3EA]",
+          "flex w-full items-center justify-center bg-[#FAF3EA] py-8 md:py-12 lg:py-16",
           className
         )}
         ref={ref}
         {...props}
       >
-        <div className="flex w-full max-w-[1334px] items-center justify-between px-[53px]">
+        <div className="grid w-full max-w-[1334px] grid-cols-1 gap-6 px-4 sm:grid-cols-2 md:px-8 lg:grid-cols-4 lg:px-12 xl:px-[53px]">
           {features.map((f) => (
-            <div key={f.title} className="flex items-center gap-[10px]">
-              <img src={f.icon} alt="" className="size-[60px]" />
-              <div className="flex flex-col gap-[2px]">
-                <span className="font-poppins text-[25px] font-semibold leading-[1.5] text-[#242424]">
+            <div key={f.title} className="flex items-center gap-3">
+              <img src={f.icon} alt="" className="size-10 md:size-[60px]" />
+              <div className="flex flex-col gap-0.5">
+                <span className="font-poppins text-lg font-semibold leading-snug text-foreground md:text-xl lg:text-[25px]">
                   {f.title}
                 </span>
-                <span className="font-poppins text-[20px] font-medium leading-[1.5] text-[#898989]">
+                <span className="font-poppins text-sm font-medium leading-snug text-muted-foreground md:text-base lg:text-xl">
                   {f.subtitle}
                 </span>
               </div>

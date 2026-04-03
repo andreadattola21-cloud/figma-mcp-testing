@@ -43,7 +43,7 @@ const Header = React.forwardRef<HTMLElement, HeaderProps>(
     return (
       <header
         className={cn(
-          "flex h-[100px] w-full items-center bg-white px-[54px]",
+          "flex h-[100px] w-full items-center bg-white px-4 md:px-8 lg:px-12 xl:px-[54px]",
           className
         )}
         ref={ref}
@@ -60,12 +60,12 @@ const Header = React.forwardRef<HTMLElement, HeaderProps>(
               className="absolute left-[-26%] top-[-68.75%] h-[240.63%] w-[154%] max-w-none"
             />
           </div>
-          <span className="font-montserrat text-[34px] font-bold leading-normal text-black">
+          <span className="font-montserrat text-2xl font-bold leading-normal text-black lg:text-[34px]">
             Furniro
           </span>
         </a>
 
-        <nav className="mx-auto flex gap-[75px] font-poppins text-[16px] font-medium leading-normal text-black">
+        <nav className="mx-auto hidden gap-8 font-poppins text-base font-medium leading-normal text-black lg:flex lg:gap-[75px]">
           {navLinks.map((link) => (
             <a key={link.href} href={link.href} className="hover:text-primary">
               {link.label}
@@ -73,14 +73,14 @@ const Header = React.forwardRef<HTMLElement, HeaderProps>(
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-[45px]">
+        <div className="flex shrink-0 items-center gap-4 lg:gap-[45px]">
           <button type="button" aria-label="Account">
             <img src={imgAccountIcon} alt="" className="size-[28px]" />
           </button>
           <button type="button" aria-label="Search">
             <img src={imgSearchIcon} alt="" className="size-[28px]" />
           </button>
-          <button type="button" aria-label="Wishlist">
+          <button type="button" aria-label="Wishlist" className="hidden sm:block">
             <img src={imgHeartIcon} alt="" className="size-[28px]" />
           </button>
           <button type="button" aria-label="Cart">

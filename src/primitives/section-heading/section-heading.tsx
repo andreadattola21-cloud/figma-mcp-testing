@@ -52,9 +52,9 @@ const SectionHeading = React.forwardRef<HTMLDivElement, SectionHeadingProps>(
         ref={ref}
         {...props}
       >
-        <Tag className="text-3xl font-bold text-foreground">{title}</Tag>
+        <Tag className="text-2xl font-bold text-foreground md:text-3xl">{title}</Tag>
         {subtitle && (
-          <p className="text-xl font-normal text-text-secondary">{subtitle}</p>
+          <p className="text-base font-normal text-text-secondary md:text-xl">{subtitle}</p>
         )}
       </div>
     );

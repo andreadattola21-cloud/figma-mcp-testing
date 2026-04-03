@@ -8,13 +8,13 @@ import { cn } from "@/utils/cn";
  * Maps to Figma "Browse The Range" category items.
  */
 const categoryCardVariants = cva(
-  "flex flex-col items-center gap-6 group cursor-pointer",
+  "flex w-full flex-col items-center gap-6 group cursor-pointer",
   {
     variants: {
       size: {
-        sm: "w-[280px]",
-        md: "w-[381px]",
-        lg: "w-[480px]",
+        sm: "max-w-[280px]",
+        md: "max-w-[381px]",
+        lg: "max-w-[480px]",
       },
     },
     defaultVariants: {
@@ -56,7 +56,7 @@ const CategoryCard = React.forwardRef<HTMLDivElement, CategoryCardProps>(
           <img
             src={imageSrc}
             alt={imageAlt}
-            className="aspect-[381/480] w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            className="aspect-[4/5] w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
         </div>
         <p className="text-2xl font-semibold text-foreground">{label}</p>

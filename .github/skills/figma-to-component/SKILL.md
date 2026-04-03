@@ -63,17 +63,39 @@ Before building a page, scan the design for elements that appear across multiple
 4. Compose the page FROM the extracted DS components, don't inline everything.
 
 ### Step 5a2 — Responsive Layout Strategy (CRITICAL)
-Figma frames use a fixed canvas width (typically 1440px). **NEVER** translate this directly to `w-[1440px]` in CSS.
+Figma frames use a fixed canvas width (typically 1440px). This is the **desktop reference** — NOT a fixed CSS width. **NEVER** translate this directly to `w-[1440px]`.
+
+**Breakpoint strategy** — Figma design = `xl`/`2xl` reference. Scale down for smaller viewports:
+
+| Breakpoint | Width | Target |
+|---|---|---|
+| base | <640px | Mobile portrait |
+| `sm:` | 640px | Mobile landscape |
+| `md:` | 768px | Tablet |
+| `lg:` | 1024px | Small desktop |
+| `xl:` | 1280px | Desktop |
+| `2xl:` | 1536px | Large desktop |
+
+Design **mobile-first**: base classes = mobile, add `md:`, `lg:`, `xl:` for larger screens.
 
 **DS components** (primitives, composites, layouts):
 - MUST use `w-full` — they fill their parent container.
-- Internal layout uses **flexbox** (`flex`, `justify-between`, `gap-[]`) — NOT absolute pixel positioning.
-- Fixed padding values (e.g., `px-[100px]`) are acceptable inside a flex layout.
-- Fixed heights (e.g., `h-[100px]`) are acceptable — vertical dimensions don't need to scale.
+- Internal layout uses **flexbox** (`flex`, `justify-between`, `gap-*`) — NOT absolute pixel positioning.
+- Fixed heights (e.g., `h-[100px]`) are acceptable for atomic components (Header, Banner, FilterBar).
+- **Page sections** (product grids, content areas): MUST use **auto height** driven by content — `py-12 lg:py-16`, NOT `h-[1084px]`.
+
+**Spacing & padding**:
+- **Prefer Tailwind scale** for standard values: `gap-8` (32px) not `gap-[32px]`, `px-6` (24px) not `px-[24px]`.
+- **Use responsive padding** at container level: `px-4 md:px-8 lg:px-12 xl:px-[100px]` — NOT just `px-[100px]`.
+- Arbitrary `[Npx]` values are acceptable ONLY for Figma measurements that don't align to the Tailwind 4px/8px scale.
 
 **Page containers**:
 - Use `w-full max-w-[1440px] mx-auto` — responsive width capped at the design reference.
-- Internal sections use `w-full` to fill the container.
+- Prefer using the `<Container>` layout primitive to avoid repeating this pattern.
+
+**Responsive grids**:
+- ALWAYS add breakpoints: `grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6` — NEVER hardcoded `grid-cols-4`.
+- Card/item children MUST use `w-full` — NEVER fixed `w-[285px]`.
 
 **Horizontal layout patterns**:
 ```tsx
@@ -84,18 +106,25 @@ Figma frames use a fixed canvas width (typically 1440px). **NEVER** translate th
   <div className="absolute right-[100px]">Actions</div>
 </header>
 
-// CORRECT — flexbox, fills parent
-<header className="flex w-full items-center px-[54px]">
+// CORRECT — flexbox, fills parent, responsive
+<header className="flex w-full items-center px-4 md:px-8 xl:px-[54px]">
   <a className="shrink-0">Logo</a>
-  <nav className="mx-auto flex gap-[75px]">Nav</nav>
-  <div className="shrink-0 flex gap-[45px]">Actions</div>
+  <nav className="mx-auto flex gap-8 lg:gap-[75px]">Nav</nav>
+  <div className="shrink-0 flex gap-6 lg:gap-[45px]">Actions</div>
 </header>
 ```
 
 **When to use absolute positioning vs flexbox**:
 - **Absolute**: Overlays on images (badges, hover states), decorative elements
 - **Flexbox**: All content layout (header rows, footer columns, toolbar groups, card content)
-- **Grid**: Product grids, category grids (use `grid-cols-*` with `gap-*`)
+- **Grid**: Product grids, category grids (use responsive `grid-cols-*` with `gap-*`)
+
+### Step 5a3 — Use Layout Primitives
+Before writing inline layout classes, check if a layout primitive exists in `src/layouts/`:
+- **Container** — wraps sections in `w-full max-w-[1440px] mx-auto` with responsive padding. Use instead of repeating the pattern manually.
+- **Grid** — responsive column grid with breakpoint props (`cols`, `md`, `lg`). Use instead of hardcoded `grid grid-cols-4`.
+
+If a layout primitive doesn't exist yet and the pattern would be repeated across 2+ page sections, create it first.
 
 ### Step 5b — Convert Coordinates (CRITICAL for pages/layouts)
 The Figma MCP returns positions in the **full-page coordinate system** (e.g., `top-[3500px]` is 3500px from page origin). For per-section components, you MUST convert to section-relative coordinates:
@@ -105,8 +134,8 @@ The Figma MCP returns positions in the **full-page coordinate system** (e.g., `t
 3. Record exact `width` and `height` for every element — never approximate.
 4. For sections with negative x values (overflow), use `overflow-hidden` on the container.
 5. Use `position: absolute` with exact px values for complex layouts (masonry, overlapping images). **NEVER** approximate with flexbox gaps.
-6. Use exact hex colors from design context (e.g., `text-[#3A3A3A]`) — not approximate semantic tokens.
-7. Document the coordinate math in code comments.7. **NEVER write a position/size without showing the derivation math in a comment** (e.g., `// 582 - 428 - 130 = 24`).
+6. **Color usage by layer**: Use **semantic tokens** (`bg-primary`, `text-foreground`) in DS components (primitives, composites, layouts). Exact hex values from Figma (`text-[#3A3A3A]`) are acceptable ONLY in **page-level compositions** for one-off colors not worth tokenizing. If a hex value matches an existing token, use the token.
+7. Document the coordinate math in code comments. **NEVER write a position/size without showing the derivation math in a comment** (e.g., `// 582 - 428 - 130 = 24`).
 
 ### Step 5c — Check ALL Instances for Interaction States (CRITICAL)
 When `get_design_context` returns multiple instances of a component (e.g., product cards), **scan every instance** for different visual states:
