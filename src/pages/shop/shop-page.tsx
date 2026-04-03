@@ -40,6 +40,7 @@ import {
 // Product data
 // ============================================================================
 interface ShopProduct {
+  slug: string;
   imageSrc: string;
   imageAlt: string;
   name: string;
@@ -51,6 +52,7 @@ interface ShopProduct {
 
 const PRODUCTS: ShopProduct[] = [
   {
+    slug: "syltherine",
     imageSrc: imgProductSyltherine,
     imageAlt: "Syltherine cafe chair",
     name: "Syltherine",
@@ -60,6 +62,7 @@ const PRODUCTS: ShopProduct[] = [
     badge: { text: "-30%", variant: "destructive" },
   },
   {
+    slug: "leviosa",
     imageSrc: imgProductLeviosa,
     imageAlt: "Leviosa cafe chair",
     name: "Leviosa",
@@ -67,6 +70,7 @@ const PRODUCTS: ShopProduct[] = [
     price: "Rp 2.500.000",
   },
   {
+    slug: "lolito",
     imageSrc: imgProductLolito,
     imageAlt: "Lolito luxury sofa",
     name: "Lolito",
@@ -76,6 +80,7 @@ const PRODUCTS: ShopProduct[] = [
     badge: { text: "-50%", variant: "destructive" },
   },
   {
+    slug: "respira",
     imageSrc: imgProductRespira,
     imageAlt: "Respira bar table and stool",
     name: "Respira",
@@ -120,8 +125,8 @@ export function ShopPage() {
         sortLabel="Default"
       />
 
-      {/* Product Grid */}
-      <section className="w-full bg-white py-8 lg:py-12">
+      {/* Product Grid — Figma: 46px gap below FilterBar */}
+      <section className="mt-[46px] w-full bg-white pb-8">
         <Container>
           <Grid cols={1} sm={2} md={3} lg={4} gap="8">
             {ALL_PRODUCTS.map((product, index) => (
@@ -134,6 +139,7 @@ export function ShopPage() {
                 price={product.price}
                 originalPrice={product.originalPrice}
                 badge={product.badge}
+                href={`#/shop/${product.slug}`}
                 size={null}
               />
             ))}
@@ -145,10 +151,13 @@ export function ShopPage() {
         totalPages={3}
         activePage={activePage}
         onPageChange={setActivePage}
-        className="py-8 lg:py-12"
+        className="py-10"
       />
 
-      <FeaturesBar features={FEATURES} />
+      {/* Figma: Features 85px below grid area, 0px gap to Footer */}
+      <div className="mt-[85px]">
+        <FeaturesBar features={FEATURES} />
+      </div>
       <Footer />
     </main>
   );

@@ -16,17 +16,26 @@ argument-hint: 'Paste a Figma URL to extract design tokens'
 | Tool | Purpose | When to use |
 |---|---|---|
 | `get_variable_defs` | Returns variables and styles (colors, spacing, typography) | **Primary tool** — extracts exact token names and values |
-| `get_design_context` | Returns code-ready design context | When you need to see how tokens are applied in context |
+| `get_design_context` | Returns code-ready design context | **Cross-validation** — see how tokens are applied in context |
+| `get_metadata` | Exact measurements, positions, hierarchy | **Cross-validation** — verify spacing/sizing values |
+| `get_screenshot` | Screenshot of selection | **Cross-validation** — verify visual appearance |
 | `search_design_system` | Search design libraries for variables/styles | Find all tokens across connected libraries |
-| `get_screenshot` | Screenshot of selection | Verify visual appearance of token usage |
-| `create_design_system_rules` | Generate DS-aware rules file | Run once to create alignment rules for the project |
 
 ## Procedure
 
-### Step 1 — Get Variable Definitions
-Call `get_variable_defs` on the Figma file/selection. This returns the **exact** variable names and resolved values. This is the most reliable source for tokens.
+### Step 0 — Save Raw Outputs
+Before processing any data, create a `temp-outputs/` directory to save raw extraction files. This provides debugging traceability and prevents re-extraction if something goes wrong:
+```
+src/tokens/temp-outputs/
+├── variable-defs.json    # Raw from get_variable_defs
+├── design-context.tsx    # Raw from get_design_context (optional)
+└── metadata.xml          # Raw from get_metadata (optional)
+```
 
-If you also need to see how tokens are used in context, supplement with `get_design_context`.
+### Step 1 — Get Variable Definitions (Primary Source)
+Call `get_variable_defs` on the Figma file/selection. This returns the **exact** variable names and resolved values. Save raw output to `temp-outputs/variable-defs.json`.
+
+**Cross-validate**: Also call `get_design_context` to see how tokens are used in the actual code output. Compare color hex values between both sources — if they disagree, investigate before proceeding.
 
 Use `search_design_system` to find tokens across all connected libraries if the file uses shared libraries.
 
@@ -82,6 +91,10 @@ Figma designs contain recurring spacing values (padding, gaps, margins). Extract
 - CSS custom properties in `globals.css` must match TypeScript token files
 - All color values must be in both places
 - No raw hex values should exist in component files
+- **Cross-validate**: Compare extracted values against `get_design_context` output and `get_screenshot` description to ensure no token was missed or mismatched
+
+### Step 5b — Keep Raw Outputs
+**Do NOT delete the `temp-outputs/` folder.** These raw extraction files are invaluable for debugging when token values don't match the Figma design weeks later.
 
 ## Token File Locations
 

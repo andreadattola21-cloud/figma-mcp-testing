@@ -11,61 +11,183 @@ argument-hint: 'Paste a Figma URL to create a component from the design'
 - Creating a new primitive or composite from a design
 - Extracting design tokens from a Figma frame
 
+## Component Size Guidelines (CRITICAL)
+Before starting, verify the Figma selection is the right size:
+
+| Size | Tokens | Examples | Quality |
+|---|---|---|---|
+| Small | <2K | Button, Card, Input, Badge, Header | Near pixel-perfect, 2–5 min |
+| Medium | 2K–12K | Product card with elements, form sections | Very high, 5–10 min |
+| Large | >12K | Complex widgets, dashboards | NOT recommended — split first |
+
+**How to estimate**: Layer count >100 → consider splitting. Deep nesting increases complexity.
+
+**Always prefer composition**: Break large designs into smaller, focused components first (Button, Card, Nav, Hero), then compose them together. Start with atomic components, build up to organisms.
+
 ## Available Figma MCP Tools Reference
-These are the Figma MCP tools relevant to component creation:
 
 | Tool | Purpose | When to use |
 |---|---|---|
-| `get_design_context` | Returns code-ready design context (default: React + Tailwind) | **Always** — primary tool for extracting component structure |
-| `get_screenshot` | Takes a screenshot of the selection | **Always** — preserves layout fidelity, use to verify visual accuracy |
-| `get_variable_defs` | Returns variables/styles (colors, spacing, typography) | When extracting tokens or checking which design tokens are used |
-| `get_metadata` | Sparse XML with layer IDs, names, types, positions, sizes | For **large/complex designs** — get an outline first, then call `get_design_context` on specific parts |
-| `get_code_connect_map` | Maps Figma node IDs to existing code components | Check if the component **already exists** in the codebase before creating |
-| `add_code_connect_map` | Links a Figma node to a code component | **After creating** a component — map it back so future extractions reuse it |
-| `search_design_system` | Search design libraries for components/variables/styles | Check if there are existing design system components to reuse |
-| `create_design_system_rules` | Creates instruction/rule files for design-to-code alignment | Run once during initial setup to generate DS-aware rules |
+| `get_variable_defs` | Design system tokens (colors, typography, spacing) | **Always first** — foundation for CSS variables |
+| `get_metadata` | Sparse XML: layer IDs, names, types, positions, sizes | **Always** — exact measurements and hierarchy |
+| `get_screenshot` | Screenshot + visual description | **Always** — cross-validation and layout fidelity |
+| `get_design_context` | Code-ready React + Tailwind reference | **Always** — layout patterns (flex/grid), reference code |
+| `get_code_connect_map` | Maps Figma nodes to existing code components | **Always** — check if component already exists |
+| `add_code_connect_map` | Links a Figma node to a code component | **After creating** — map it back for future reuse |
+| `search_design_system` | Search design libraries for components/variables/styles | When checking for existing DS components to reuse |
 
-## Procedure
+**Multi-source cross-validation**: Use ALL tools systematically. One source can lie (wrong color, misleading screenshot). Five sources telling the same story = pixel-perfect confidence.
 
-### Step 1 — Screenshot First
-Call `get_screenshot` on the Figma node to get a visual reference. This helps verify layout fidelity later.
+## Two-Phase Workflow
 
-### Step 2 — Check for Existing Mappings
-Call `get_code_connect_map` to check if this Figma component already has a code mapping. If so, update instead of creating a new component.
+This skill uses a **two-phase workflow** that separates extraction from implementation:
+- **Phase 1**: Extract ALL design data, save raw outputs, make ZERO code changes
+- **Review Checkpoint**: STOP and review extracted data — catch problems before they become code
+- **Phase 2**: Implement using saved data, validate at multiple breakpoints
 
-### Step 3 — Get the Design Context
-Call `get_design_context` with the `fileKey` and `nodeId` extracted from the URL.
+This prevents the most common failure: generating code from incomplete or incorrect data.
+
+---
+
+## PHASE 1 — EXTRACTION (Read-Only, No Code Changes)
+
+Purpose: Extract ALL design data from Figma and save raw outputs. Make **NO modifications** to source files.
+
+### Step 1.1 — Create Output Directory
+Create `temp-outputs/` inside the component folder:
+```
+src/<category>/<component-name>/temp-outputs/
+```
+
+This directory will hold 6 raw files:
+- `variable-defs.json` — Raw design tokens
+- `metadata.xml` — Raw measurements and hierarchy
+- `screenshot-description.txt` — Visual reference description
+- `design-context.tsx` — Raw generated reference code
+- `code-connect-map.json` — Existing component mappings
+- `MCP-SUMMARY.md` — OPTIONAL consolidated review helper
+
+### Step 1.2 — Extract Design System
+Call `get_variable_defs` on the Figma URL.
+- Save raw output → `temp-outputs/variable-defs.json`
+- Extract all colors as exact hex values, typography (font family, sizes, weights, line heights), spacing tokens
+- **DO NOT modify CSS or token files yet**
+
+### Step 1.3 — Get Structure and Measurements
+Call `get_metadata` on the Figma URL.
+- Save raw output → `temp-outputs/metadata.xml`
+- Note section heights, container widths, component dimensions
+- Identify layout patterns (grid vs flex)
+- For large designs, use this output to identify sub-nodes for targeted `get_design_context` calls
+- **DO NOT create component files yet**
+
+### Step 1.4 — Capture Visual Reference
+Call `get_screenshot` on the Figma URL.
+- Save description → `temp-outputs/screenshot-description.txt`
+- Document key visual elements and layout structure
+- This is your sanity check during implementation
+
+### Step 1.5 — Generate Design Context
+Call `get_design_context` with `fileKey` and `nodeId` extracted from the URL.
+- Save raw output → `temp-outputs/design-context.tsx`
+- Set `forceCode: true` if design is large
+- This is **reference code only** — do not use directly
+- Note display types: `flex`, `grid`, or `block` for each section
+- **DO NOT create component files yet**
 
 URL format: `figma.com/design/:fileKey/:fileName?node-id=:nodeId`
 - Convert `-` to `:` in nodeId (e.g., `12-34` → `12:34`)
-- For branch URLs, use branchKey as fileKey
-- The default output is React + Tailwind — which matches our stack
+- For branch URLs (`/branch/:branchKey/`), use branchKey as fileKey
 
-For **large designs**, first call `get_metadata` to get the structure outline, then call `get_design_context` on specific sub-nodes to stay within context limits.
+### Step 1.6 — Check Code Connections
+Call `get_code_connect_map` on the Figma URL.
+- Save raw output → `temp-outputs/code-connect-map.json`
+- Check if this component (or similar patterns) already exists in the codebase
+- If a mapping exists, update the existing component instead of creating new
 
-### Step 4 — Get Variable Definitions
-Call `get_variable_defs` to extract the exact tokens (colors, spacing, typography) used in the design. This ensures precise token mapping.
+### Step 1.7 — STOP — Review Checkpoint
 
-### Step 5 — Analyze the Design
-From the Figma responses, identify:
-- **Component type**: Is this a primitive (single element) or composite (multiple primitives)?
-- **Shared elements**: Does this design contain UI patterns shared across other pages (headers, footers, nav bars)? If so, extract them as reusable DS components FIRST.
+**⚠️ REVIEW CHECKPOINT — DO NOT PROCEED TO PHASE 2 WITHOUT REVIEW**
+
+Cross-validate across ALL five data sources:
+
+- [ ] All raw files saved successfully in `temp-outputs/`
+- [ ] Colors match across `variable-defs.json` and `design-context.tsx`
+- [ ] Measurements in `metadata.xml` are consistent with `design-context.tsx`
+- [ ] Visual description from screenshot matches the structural data
+- [ ] No extraction errors occurred
+- [ ] No system files were modified
+
+Optionally create `temp-outputs/MCP-SUMMARY.md` to consolidate findings:
+```markdown
+## Extraction Summary
+### Colors: #FFFFFF, #000000, #B88E2F...
+### Display: flex / grid
+### Gaps: gap-[24px], gap-[30px]
+### Padding: p-[16px], px-[100px]
+### Key dimensions: 1440px container, 285px cards, 100px header
+```
+
+**Do NOT proceed until you've reviewed this data.** Spending 2 minutes reviewing extracted tokens can save hours of debugging mismatched colors.
+
+---
+
+## PHASE 2 — IMPLEMENTATION (After Review)
+
+Purpose: Use extracted raw data to implement the component. Read from saved files, NOT from Figma again.
+
+### Step 2.1 — Extract Exact Values from Phase 1 Files
+
+**⚠️ MUST read ALL Phase 1 files and extract exact values BEFORE any code generation:**
+
+1. Read `design-context.tsx`: Extract display type, gaps, padding (exact like `gap-[30px]` NOT `gap-6`)
+2. Read `variable-defs.json`: Extract exact hex colors, font families, sizes
+3. Read `metadata.xml`: Extract exact widths, heights, positions
+4. Create extraction summary with exact values:
+
+```
+Display: flex
+Gap: gap-[24px]
+Padding: p-[16px]
+Colors: #FFFFFF, #000000, #B88E2F
+Font: Poppins 400/500/600/700, Montserrat 700
+```
+
+**NO PROCEEDING until extraction is complete with EXACT values.**
+
+### Step 2.2 — Analyze the Design
+
+From the extraction data, identify:
+- **Component type**: Primitive (single element) or composite (multiple primitives)?
+- **Shared elements**: Patterns shared across pages? Extract as reusable DS components FIRST.
 - **Variants**: Map Figma component properties → CVA variants
 - **Tokens**: Map Figma variables → existing semantic tokens in `src/styles/globals.css`
 - **States**: hover, focus, disabled, active → Tailwind state modifiers
 - **Sizes**: Map Figma size variants → CVA size variants
 
-### Step 5a — Extract Shared Components (CRITICAL for pages)
-Before building a page, scan the design for elements that appear across multiple pages:
-1. **Header/Footer/Nav**: Check if `src/layouts/` already has shared components. If not, extract them first.
-2. **Repeated patterns**: Breadcrumbs, pagination, feature bars, filter bars — create as DS primitives/composites.
-3. **Never duplicate**: If a similar component exists in another page, extract it to the DS and share it.
-4. Compose the page FROM the extracted DS components, don't inline everything.
+#### Extract Shared Components (CRITICAL for pages)
+Before building a page:
+1. **Header/Footer/Nav**: Check if `src/layouts/` already has them. If not, extract first.
+2. **Repeated patterns**: Breadcrumbs, pagination, feature bars — create as DS components.
+3. **Never duplicate**: If a similar component exists, extract to DS and share.
+4. Compose the page FROM extracted DS components, don't inline everything.
 
-### Step 5a2 — Responsive Layout Strategy (CRITICAL)
-Figma frames use a fixed canvas width (typically 1440px). This is the **desktop reference** — NOT a fixed CSS width. **NEVER** translate this directly to `w-[1440px]`.
+#### Check ALL Instances for Interaction States
+When `get_design_context` returns multiple instances (e.g., product cards), **scan every instance** for different visual states:
+- Look for layers named "Pop Up", "Overlay", "Hover", "Active", "Selected"
+- Extract hover state design and implement with CSS (`group-hover:`, `:hover`, etc.)
 
-**Breakpoint strategy** — Figma design = `xl`/`2xl` reference. Scale down for smaller viewports:
+#### Form Elements Need Explicit Sizes
+HTML form elements have browser-default sizes that NEVER match Figma:
+- Extract explicit `width` from the Figma underline/border span
+- Set explicit `height` if defined in Figma
+- Never rely on browser defaults
+
+### Step 2.3 — Responsive Layout Strategy
+
+Figma designs target a fixed canvas (typically 1440px). This is the **desktop reference** — NOT a fixed CSS width.
+
+**Mobile-first approach**: Default classes = mobile, add `lg:` prefix for desktop. This matches CSS's natural cascade.
 
 | Breakpoint | Width | Target |
 |---|---|---|
@@ -76,128 +198,134 @@ Figma frames use a fixed canvas width (typically 1440px). This is the **desktop 
 | `xl:` | 1280px | Desktop |
 | `2xl:` | 1536px | Large desktop |
 
-Design **mobile-first**: base classes = mobile, add `md:`, `lg:`, `xl:` for larger screens.
+**⚠️ Display Type Consistency (CRITICAL)**:
+The display property should NOT change between breakpoints unless Figma code shows different types:
+- Both use `flex` → Keep `flex`, only change direction: `flex flex-col lg:flex-row`
+- Both use `grid` → Keep `grid`, only change columns: `grid-cols-1 lg:grid-cols-3`
+- Rare: `flex` on mobile, `grid` on desktop → Only if Figma explicitly shows it
 
 **DS components** (primitives, composites, layouts):
-- MUST use `w-full` — they fill their parent container.
-- Internal layout uses **flexbox** (`flex`, `justify-between`, `gap-*`) — NOT absolute pixel positioning.
-- Fixed heights (e.g., `h-[100px]`) are acceptable for atomic components (Header, Banner, FilterBar).
-- **Page sections** (product grids, content areas): MUST use **auto height** driven by content — `py-12 lg:py-16`, NOT `h-[1084px]`.
+- MUST use `w-full` — fill parent container
+- Internal layout uses **flexbox** (`flex`, `justify-between`, `gap-*`) — NOT absolute pixel positioning
+- Fixed heights (e.g., `h-[100px]`) acceptable for atomic components (Header, Banner, FilterBar)
+- **Page sections**: MUST use **auto height** driven by content — `py-12 lg:py-16`, NOT `h-[1084px]`
 
 **Spacing & padding**:
-- **Prefer Tailwind scale** for standard values: `gap-8` (32px) not `gap-[32px]`, `px-6` (24px) not `px-[24px]`.
-- **Use responsive padding** at container level: `px-4 md:px-8 lg:px-12 xl:px-[100px]` — NOT just `px-[100px]`.
-- Arbitrary `[Npx]` values are acceptable ONLY for Figma measurements that don't align to the Tailwind 4px/8px scale.
+- **Prefer Tailwind scale** for standard values: `gap-8` (32px) not `gap-[32px]`
+- **Use responsive padding** at container level: `px-4 md:px-8 lg:px-12 xl:px-[100px]`
+- Arbitrary `[Npx]` only for Figma values not on the 4px/8px scale
 
-**Page containers**:
-- Use `w-full max-w-[1440px] mx-auto` — responsive width capped at the design reference.
-- Prefer using the `<Container>` layout primitive to avoid repeating this pattern.
+**Page containers**: `w-full max-w-[1440px] mx-auto` — prefer `<Container>` layout primitive.
 
-**Responsive grids**:
-- ALWAYS add breakpoints: `grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6` — NEVER hardcoded `grid-cols-4`.
-- Card/item children MUST use `w-full` — NEVER fixed `w-[285px]`.
+**Layout decisions**:
+- **Flex**: One-dimensional flows (rows, columns, toolbars)
+- **Grid**: Two-dimensional layouts needing row + column control (product grids, category grids)
+- **Absolute**: Only for overlays on images, badges, decorative elements
 
-**Horizontal layout patterns**:
 ```tsx
 // WRONG — hardcoded Figma width
 <header className="w-[1440px]">
   <div className="absolute left-[54px]">Logo</div>
-  <nav className="absolute left-[505px]">Nav</nav>
-  <div className="absolute right-[100px]">Actions</div>
 </header>
 
 // CORRECT — flexbox, fills parent, responsive
 <header className="flex w-full items-center px-4 md:px-8 xl:px-[54px]">
   <a className="shrink-0">Logo</a>
   <nav className="mx-auto flex gap-8 lg:gap-[75px]">Nav</nav>
-  <div className="shrink-0 flex gap-6 lg:gap-[45px]">Actions</div>
 </header>
 ```
 
-**When to use absolute positioning vs flexbox**:
-- **Absolute**: Overlays on images (badges, hover states), decorative elements
-- **Flexbox**: All content layout (header rows, footer columns, toolbar groups, card content)
-- **Grid**: Product grids, category grids (use responsive `grid-cols-*` with `gap-*`)
+#### Use Layout Primitives
+Check `src/layouts/` before writing inline layout classes:
+- **Container** — `w-full max-w-[1440px] mx-auto` with responsive padding
+- **Grid** — responsive column grid with breakpoint props (`cols`, `md`, `lg`)
 
-### Step 5a3 — Use Layout Primitives
-Before writing inline layout classes, check if a layout primitive exists in `src/layouts/`:
-- **Container** — wraps sections in `w-full max-w-[1440px] mx-auto` with responsive padding. Use instead of repeating the pattern manually.
-- **Grid** — responsive column grid with breakpoint props (`cols`, `md`, `lg`). Use instead of hardcoded `grid grid-cols-4`.
+If a layout primitive doesn't exist and the pattern repeats across 2+ sections, create it first.
 
-If a layout primitive doesn't exist yet and the pattern would be repeated across 2+ page sections, create it first.
+### Step 2.4 — Convert Coordinates (CRITICAL for pages/layouts)
+The Figma MCP returns positions in the **full-page coordinate system**. Convert to section-relative:
 
-### Step 5b — Convert Coordinates (CRITICAL for pages/layouts)
-The Figma MCP returns positions in the **full-page coordinate system** (e.g., `top-[3500px]` is 3500px from page origin). For per-section components, you MUST convert to section-relative coordinates:
+1. From `metadata.xml`, note each section's page-y origin
+2. `relative_top = child_page_y - section_page_y`, `left = child_page_x`
+3. Record exact `width` and `height` — never approximate
+4. Sections with negative x values → `overflow-hidden` on container
+5. Use `absolute` positioning for complex overlapping layouts
+6. **Color usage**: **semantic tokens** in DS components; exact hex only in page-level compositions for one-off values
+7. Document coordinate math in comments: `// 582 - 428 - 130 = 24`
 
-1. From `get_metadata`, note each section's page-y origin (e.g., Share section at y=3500).
-2. For every child element: `relative_top = child_page_y - section_page_y`, `left = child_page_x` (relative to viewport x=0).
-3. Record exact `width` and `height` for every element — never approximate.
-4. For sections with negative x values (overflow), use `overflow-hidden` on the container.
-5. Use `position: absolute` with exact px values for complex layouts (masonry, overlapping images). **NEVER** approximate with flexbox gaps.
-6. **Color usage by layer**: Use **semantic tokens** (`bg-primary`, `text-foreground`) in DS components (primitives, composites, layouts). Exact hex values from Figma (`text-[#3A3A3A]`) are acceptable ONLY in **page-level compositions** for one-off colors not worth tokenizing. If a hex value matches an existing token, use the token.
-7. Document the coordinate math in code comments. **NEVER write a position/size without showing the derivation math in a comment** (e.g., `// 582 - 428 - 130 = 24`).
+### Step 2.5 — Check for New Tokens
+If the Figma design uses colors/values NOT in `src/styles/globals.css`:
+1. Add new CSS custom property under `@theme inline`
+2. Add corresponding value to `src/tokens/colors.ts` (or typography/spacing)
 
-### Step 5c — Check ALL Instances for Interaction States (CRITICAL)
-When `get_design_context` returns multiple instances of a component (e.g., product cards), **scan every instance** for different visual states:
-- Look for layers named "Pop Up", "Overlay", "Hover", "Active", "Selected" in any instance.
-- If a component is interactive (card, button, link), always check: does ANY instance show a hover, active, or disabled state?
-- Extract the hover state design and implement it with CSS (`group-hover:`, `:hover`, etc.).
-
-### Step 5d — Form Elements Need Explicit Sizes
-HTML form elements (`<input>`, `<textarea>`, `<select>`) have browser-default sizes that NEVER match Figma. Always:
-- Extract explicit `width` from the Figma underline/border span.
-- Set explicit `height` if the Figma element has a defined height.
-- Never rely on browser defaults for form element sizing.
-### Step 6 — Check for New Tokens
-If the Figma design uses colors/values NOT yet in `src/styles/globals.css`:
-1. Add the new CSS custom property to `src/styles/globals.css` under `@theme inline`
-2. Add the corresponding value to the TypeScript token file (`src/tokens/colors.ts`, etc.)
-
-### Step 7 — Determine Component Location
+### Step 2.6 — Determine Component Location
 - Base UI element → `src/primitives/<name>/`
 - Built from multiple primitives → `src/composites/<name>/`
 - Layout/structural → `src/layouts/<name>/`
 
-### Step 8 — Create the Component
+### Step 2.7 — Create the Component
 Follow the exact pattern from [component-pattern.md](./references/component-pattern.md).
 
 Create these files:
 1. `<name>.tsx` — Component implementation with CVA
 2. `<name>.test.tsx` — Tests (render, variants, ref forwarding, a11y)
-3. `<name>.stories.tsx` — Storybook stories (**only if the component meets story criteria**, see below)
+3. `<name>.stories.tsx` — Storybook stories (**only if meets story criteria**, see below)
 4. `index.ts` — Re-export
 
-### Step 8b — Storybook Story Criteria
+**⚠️ After ANY JSX edit, immediately check for compile errors before moving on.**
+
+#### Storybook Story Criteria
 Create stories ONLY when the component has:
 - Visual **variants** (size, color, state) worth showcasing
 - **Interactive states** (disabled, loading, error, active)
 - **Data-driven props** that produce visually different outputs
 - **Edge cases** (long text, empty state, overflow)
 
-Do NOT create stories for:
-- Components with a single fixed appearance and no variants
-- Components with no props (or only `className`/`children`)
-- Page-level compositions that are just wrappers of other components
+Do NOT create stories for fixed-appearance components or page-level compositions.
 
-### Step 9 — Update Barrel Exports
+### Step 2.8 — Update Barrel Exports
 1. Add export to the category barrel (e.g., `src/primitives/index.ts`)
 2. Add export to the main barrel (`src/index.ts`)
 3. **NEVER remove or replace existing exports** — only ADD new ones
 
-### Step 9b — Update Entry Point (pages only)
+#### Update Entry Point (pages only)
 When adding a new page:
-1. **NEVER replace the existing page** in `main.tsx` — implement routing to coexist with existing pages.
-2. Use hash-based routing or react-router to support multiple views.
-3. If the project has no router yet, add hash-based routing (`window.location.hash` + `hashchange` listener).
+1. **NEVER replace the existing page** in `main.tsx`
+2. Use hash-based routing (`window.location.hash` + `hashchange` listener)
+3. Add route alongside existing pages
 
-### Step 10 — Map Back to Figma
-Call `add_code_connect_map` to link the new component back to the Figma node. This improves future extractions — the MCP server will know this component exists.
+### Step 2.9 — Map Back to Figma
+Call `add_code_connect_map` to link the new component back to the Figma node.
 
-### Step 11 — Verify
-- Run `npm test` to ensure tests pass
-- Compare the rendered output against the screenshot from Step 1
-- Check that the component uses only semantic tokens (no raw colors)
+### Step 2.10 — Verify and Validate
+
+**Code validation**:
+- Run `npx tsc --noEmit` to check TypeScript
+- Run `npx vitest run` to ensure tests pass
+
+**Visual validation** — test at ALL these breakpoints:
+- **Mobile** (375px): Layout stacks vertically, typography scales down
+- **Intermediate** (600px, 900px): Check for layout breaks
+- **Tablet** (768px): Smooth transition from mobile
+- **Desktop** (1440px): Matches Figma pixel-perfect
+
+**Design validation**:
+- Compare rendered output against the screenshot from Phase 1
+- Verify only semantic tokens are used (no raw colors in DS components)
 - Verify accessibility: semantic HTML, focus indicators, aria attributes
+
+### Step 2.11 — Keep the Receipts
+**Do NOT delete the `temp-outputs/` folder after implementation.** When something doesn't match the design weeks later, those raw extraction files are debugging gold.
+
+---
+
+## Pro Tips
+
+1. **Don't skip the review checkpoint** — reviewing extracted tokens for 2 minutes saves hours of debugging.
+2. **Start small** — generate atomic components first (Button, Badge, Input), then compose into larger components.
+3. **Test intermediate breakpoints** — layout breaks hide at 600px and 900px, not just at 375px and 1440px.
+4. **Parallel generation** — when building a page with multiple sections, generate each section component in parallel (different folders, different names).
+5. **Cross-validate** — if one tool reports a different color or measurement, trust the majority across all 5 sources.
 
 ### Step 11b — Interaction Audit (CRITICAL for pages/layouts)
 After visual implementation is complete, perform a mandatory **interaction audit**:

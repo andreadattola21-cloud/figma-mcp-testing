@@ -3,11 +3,12 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { HomePage } from "@/pages/home";
 import { ShopPage } from "@/pages/shop";
+import { ProductPage } from "@/pages/product";
 import "@/styles/globals.css";
 
 /**
  * Simple hash-based page router.
- * #/shop → ShopPage, default → HomePage
+ * #/shop → ShopPage, #/shop/:slug → ProductPage, default → HomePage
  */
 function App() {
   const [page, setPage] = React.useState(window.location.hash);
@@ -17,6 +18,13 @@ function App() {
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
+
+  // Match #/shop/:slug pattern
+  const productMatch = page.match(/^#\/shop\/(.+)$/);
+
+  if (productMatch && productMatch[1]) {
+    return <ProductPage slug={productMatch[1]} />;
+  }
 
   switch (page) {
     case "#/shop":

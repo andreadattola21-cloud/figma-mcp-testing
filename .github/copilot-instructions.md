@@ -133,10 +133,13 @@ Use layout primitives from `src/layouts/` to encapsulate responsive patterns:
 ## Layout Positioning Rules (CRITICAL)
 - **Absolute positioning** is for placing CONTAINERS on their parent (e.g., overlay at `bottom-[24px] left-[24px]` on an image).
 - **Flexbox layout** is for content INSIDE containers. NEVER use `absolute top-[Npx]` for text inside small boxes — font rendering varies. Use `flex flex-col justify-center gap-[Npx]` instead.
+- **Display type consistency**: The display property (`flex` or `grid`) should NOT change between breakpoints unless Figma explicitly shows different types. If both breakpoints use `flex`, only change direction (`flex-col lg:flex-row`). If both use `grid`, only change columns (`grid-cols-1 lg:grid-cols-3`).
+- **Layout system choice**: Use `flex` for one-dimensional flows (rows, columns). Use `grid` for two-dimensional layouts needing row + column control. Fine-tune per use case.
 - **Dynamic-size indicators** (dots, tabs): use `flex` with `gap` instead of absolute pixel positioning, so layout stays correct when any item becomes active/selected.
 - **Responsive grids**: use `grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6` — NEVER hardcoded `grid-cols-4` without breakpoints. Children use `w-full` inside grid cells.
 - After visual implementation of pages, perform an **interaction audit**: detect carousels, tabs, accordions, dropdowns, and implement their JavaScript behavior with React state. Figma is static — interactions must be inferred and implemented.
 - After ANY JSX edit, immediately check for compile errors before moving on. Duplicate/orphan tags cause cascading errors.
+- **Visual validation**: Test at 375px, 768px, 1440px AND intermediate breakpoints (600px, 900px, 1200px). Layout breaks hide at intermediates, not just at standard breakpoints.
 
 ## Naming Conventions
 - Component files: `kebab-case.tsx` (e.g., `text-input.tsx`)
@@ -167,21 +170,32 @@ src/primitives/button/
 - Add `aria-label`, `aria-expanded`, `role` only when native HTML semantics are insufficient.
 - Dialog/Sheet/Drawer components MUST have a Title for screen readers.
 
-## Figma Workflow
-When creating a component from Figma:
+## Figma Workflow (Two-Phase Approach)
+When creating a component from Figma, follow the **extraction → review → implementation** workflow:
+
+### Phase 1 — Extraction (Read-Only, No Code Changes)
 1. Get the Figma link from the user.
-2. Call `get_screenshot` to capture visual reference.
-3. Call `get_code_connect_map` to check if a mapping already exists.
-4. Call `get_design_context` to extract code-ready design (React + Tailwind).
-5. Call `get_variable_defs` to get exact token values.
-6. For large designs, call `get_metadata` first for an outline, then `get_design_context` on sub-nodes.
-7. Map Figma properties → CVA variants (variant, size, state).
-8. Map Figma tokens → Tailwind semantic classes.
-9. Create component following the exact pattern above.
-10. Create test file with at least: render test, variant test, ref test, a11y test.
-11. Export from barrel files.
-12. Call `add_code_connect_map` to link the component back to Figma.
-13. If issues were found and fixed, update the relevant `lessons-learned.md` in `.github/skills/`.
+2. Create `temp-outputs/` directory inside the component folder.
+3. Call `get_variable_defs` → save to `temp-outputs/variable-defs.json`.
+4. Call `get_metadata` → save to `temp-outputs/metadata.xml`.
+5. Call `get_screenshot` → save description to `temp-outputs/screenshot-description.txt`.
+6. Call `get_design_context` → save to `temp-outputs/design-context.tsx`.
+7. Call `get_code_connect_map` → save to `temp-outputs/code-connect-map.json`.
+8. Cross-validate extracted data across ALL 5 sources.
+9. **⚠️ STOP — Review checkpoint.** Do NOT proceed until extraction data is reviewed.
+
+### Phase 2 — Implementation (After Review)
+10. Read ALL Phase 1 files and extract exact values (gap-[30px] NOT gap-6).
+11. Map Figma properties → CVA variants (variant, size, state).
+12. Map Figma tokens → Tailwind semantic classes.
+13. Create component following the exact pattern above.
+14. Create test file with at least: render test, variant test, ref test, a11y test.
+15. Export from barrel files.
+16. Call `add_code_connect_map` to link the component back to Figma.
+17. Validate: run `npx tsc --noEmit` and `npx vitest run`.
+18. Visual validation at 375px, 600px, 768px, 900px, 1024px, and 1440px.
+19. If issues were found and fixed, update the relevant `lessons-learned.md` in `.github/skills/`.
+20. **Do NOT delete `temp-outputs/`** — keep for future debugging.
 
 ## Iterative Learning
 - After resolving any issue during component creation or token extraction, **always** update the relevant `lessons-learned.md` file.

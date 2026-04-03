@@ -149,6 +149,29 @@ description: 'Styling and composition rules for design system components. Enforc
   <Card className="w-[285px]" />
 ```
 
+### Display Type Consistency (CRITICAL)
+```tsx
+// CORRECT — same display type across breakpoints, only change direction/columns
+<div className="flex flex-col lg:flex-row gap-6">        {/* flex stays flex */}
+<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">  {/* grid stays grid */}
+
+// WRONG — changing display type between breakpoints (unless Figma explicitly shows it)
+<div className="flex flex-col lg:grid lg:grid-cols-3">    {/* flex→grid = bad */}
+<div className="grid grid-cols-1 md:flex md:flex-row">    {/* grid→flex = bad */}
+```
+
+### Mobile-First Responsive (CRITICAL)
+```tsx
+// CORRECT — mobile-first: base = mobile, add lg: for desktop
+<div className="flex flex-col gap-4 lg:flex-row lg:gap-8">
+<p className="text-sm lg:text-base">
+<section className="px-4 md:px-8 lg:px-12 xl:px-[100px]">
+
+// WRONG — desktop-first requires constant overrides
+<div className="flex flex-row gap-8 sm:flex-col sm:gap-4">
+<div className="grid grid-cols-3 md:flex md:flex-col">
+```
+
 ### Price / Currency Text
 ```tsx
 // CORRECT — prevents wrapping

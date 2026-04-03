@@ -78,7 +78,7 @@ function BrowseTheRange() {
   ];
 
   return (
-    <section className="w-full py-12 lg:py-16">
+    <section className="mt-[56px] w-full pt-14 pb-10">
       <Container>
         <div className="flex flex-col items-center gap-8 lg:gap-12">
           <div className="flex flex-col items-center gap-2 text-center">
@@ -124,7 +124,7 @@ function OurProducts() {
   ];
 
   return (
-    <section className="w-full py-12 lg:py-16">
+    <section className="mt-[56px] w-full pt-10 pb-10">
       <Container>
         <div className="flex flex-col items-center gap-8 lg:gap-12">
           <h2 className="font-poppins text-2xl font-bold leading-tight text-[#3A3A3A] md:text-3xl lg:text-[40px]">
@@ -133,7 +133,7 @@ function OurProducts() {
 
           <Grid cols={1} sm={2} lg={4} gap="8">
             {products.map((p, i) => (
-              <ProductCard key={`${p.name}-${i}`} {...p} size={null} />
+              <ProductCard key={`${p.name}-${i}`} {...p} href={`#/shop/${p.name.toLowerCase()}`} size={null} />
             ))}
           </Grid>
 
@@ -190,7 +190,7 @@ function Inspirations() {
   const handleDot = (index: number) => setCurrent(index);
 
   return (
-    <section className="w-full overflow-hidden bg-[#FCF8F3] py-8 lg:py-12">
+    <section className="mt-[69px] w-full overflow-hidden bg-[#FCF8F3] py-11">
       <Container>
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-0">
           {/* Left text section */}
@@ -337,7 +337,7 @@ function Inspirations() {
 // ============================================================================
 function ShareSection() {
   return (
-    <section className="w-full overflow-hidden">
+    <section className="mt-[67px] w-full overflow-hidden pb-[50px]">
       <div className="mb-6 flex flex-col items-center gap-1 md:mb-10">
         <p className="text-center font-poppins text-base font-semibold leading-[1.5] text-[#616161] md:text-xl">
           Share your setup with
@@ -389,12 +389,10 @@ export function HomePage() {
     <main className="flex w-full flex-col overflow-x-hidden bg-white">
       <Header />
       <HeroBanner />
-      <div className="flex flex-col gap-10 py-10 md:gap-14 md:py-14 lg:gap-16 lg:py-16">
-        <BrowseTheRange />
-        <OurProducts />
-        <Inspirations />
-        <ShareSection />
-      </div>
+      <BrowseTheRange />
+      <OurProducts />
+      <Inspirations />
+      <ShareSection />
       <Footer />
     </main>
   );
