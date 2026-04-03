@@ -121,7 +121,7 @@ Cross-validate across ALL five data sources:
 Optionally create `temp-outputs/MCP-SUMMARY.md` to consolidate findings:
 ```markdown
 ## Extraction Summary
-### Colors: #FFFFFF, #000000, #B88E2F...
+### Colors: #FFFFFF, #000000, #3B82F6...
 ### Display: flex / grid
 ### Gaps: gap-[24px], gap-[30px]
 ### Padding: p-[16px], px-[100px]
@@ -149,8 +149,8 @@ Purpose: Use extracted raw data to implement the component. Read from saved file
 Display: flex
 Gap: gap-[24px]
 Padding: p-[16px]
-Colors: #FFFFFF, #000000, #B88E2F
-Font: Poppins 400/500/600/700, Montserrat 700
+Colors: #FFFFFF, #000000, #3B82F6
+Font: Inter 400/500/600/700
 ```
 
 **NO PROCEEDING until extraction is complete with EXACT values.**

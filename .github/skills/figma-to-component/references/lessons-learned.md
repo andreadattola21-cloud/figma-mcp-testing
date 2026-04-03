@@ -17,8 +17,6 @@ Check this before starting a new component to avoid repeating mistakes.
 ---
 
 <!-- Add new lessons below this line, newest first -->
-
-### ALWAYS do impact analysis before modifying shared DS components
 **Date:** 2026-04-03
 **Problem:** When replacing the inline HomePage ProductCard with the DS composite, the hover overlay (Add to cart, Share, Compare, Like) was lost. The DS composite didn't have it because it was built for the Shop page where the overlay was not yet needed.
 **Root Cause:** The DS composite was modified (swapped into home page) without checking whether the old inline component had behaviors/features the composite lacked. No impact analysis was performed.
@@ -49,7 +47,7 @@ Check this before starting a new component to avoid repeating mistakes.
 
 ### Masonry/overlapping image galleries need absolute positioning, not CSS grid
 **Date:** 2026-04-03
-**Problem:** The Share section (#FuniroFurniture gallery) used a CSS grid layout which distributed images in equal-sized cells. In Figma, the images overlap with custom positions and sizes — grid layout cannot reproduce this.
+**Problem:** The Share section (image gallery) used a CSS grid layout which distributed images in equal-sized cells. In Figma, the images overlap with custom positions and sizes — grid layout cannot reproduce this.
 **Root Cause:** CSS Grid arranges children in a non-overlapping grid. The Figma design uses intentional overlaps (images partially off-screen, varying sizes, staggered rows). A regular grid forces all items into uniform cells.
 **Solution:** Used a relative-positioned container with `paddingBottom` for aspect-ratio, then absolutely positioned each image using percentage-based `left`, `top`, `width`, `height` derived from Figma coordinates (divided by container 1440×720). Hidden on mobile with a simple 2-col grid fallback.
 **Prevention:**

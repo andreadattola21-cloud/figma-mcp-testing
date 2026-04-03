@@ -2,56 +2,54 @@
 
 /*
  * Design System Tokens
- * These CSS custom properties map to Figma design tokens.
- * Update these values when extracting tokens from Figma.
+ * Placeholder values — update when extracting tokens from your Figma design.
+ * These CSS custom properties are consumed by Tailwind via @theme inline.
  */
 @theme inline {
-  /* Colors - Primary (Figma: Primary #B88E2F) */
-  --color-primary: #b88e2f;
+  /* Colors - Primary */
+  --color-primary: #000000;
   --color-primary-foreground: #ffffff;
 
-  /* Colors - Secondary (Figma: Color / Light BG) */
-  --color-secondary: #f4f5f7;
-  --color-secondary-foreground: #333333;
+  /* Colors - Secondary */
+  --color-secondary: #f4f4f5;
+  --color-secondary-foreground: #18181b;
 
-  /* Colors - Accent (Figma: Color / Green Accents) */
-  --color-accent: #2ec1ac;
+  /* Colors - Accent */
+  --color-accent: #0ea5e9;
   --color-accent-foreground: #ffffff;
 
-  /* Colors - Destructive (Figma: Color / Red Accents) */
-  --color-destructive: #e97171;
+  /* Colors - Destructive */
+  --color-destructive: #ef4444;
   --color-destructive-foreground: #ffffff;
 
-  /* Colors - Muted (Figma: Gray tones) */
-  --color-muted: #f4f5f7;
-  --color-muted-foreground: #898989;
+  /* Colors - Muted */
+  --color-muted: #f4f4f5;
+  --color-muted-foreground: #71717a;
 
   /* Colors - Surface */
   --color-background: #ffffff;
-  --color-foreground: #333333;
+  --color-foreground: #18181b;
   --color-card: #ffffff;
-  --color-card-foreground: #3a3a3a;
-  --color-border: #d8d8d8;
-  --color-input: #d8d8d8;
-  --color-ring: #b88e2f;
+  --color-card-foreground: #18181b;
+  --color-border: #e4e4e7;
+  --color-input: #e4e4e7;
+  --color-ring: #000000;
 
-  /* Colors - Extended Grays (Figma: Gray 1-5) */
-  --color-gray-1: #3a3a3a;
-  --color-gray-2: #616161;
-  --color-gray-3: #898989;
-  --color-gray-4: #b0b0b0;
-  --color-gray-5: #d8d8d8;
+  /* Colors - Extended Grays */
+  --color-gray-1: #27272a;
+  --color-gray-2: #52525b;
+  --color-gray-3: #71717a;
+  --color-gray-4: #a1a1aa;
+  --color-gray-5: #d4d4d8;
 
-  /* Colors - Text (Figma: Font / Color, Font / Color1) */
-  --color-text-primary: #333333;
-  --color-text-secondary: #666666;
+  /* Colors - Text */
+  --color-text-primary: #18181b;
+  --color-text-secondary: #52525b;
 
-  /* Typography Scale */
-  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: "Poppins", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --font-poppins: "Poppins", ui-sans-serif, system-ui, sans-serif;
-  --font-montserrat: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  /* Typography — update font families from Figma */
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --font-heading: ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
 
   /* Border Radius */
   --radius-sm: 0.25rem;
@@ -82,40 +80,40 @@
 /*
  * Dark mode overrides.
  * Toggle by adding class="dark" to <html> or a parent element.
- * Values are inverted from the light palette for adequate contrast.
+ * Update these values alongside the light palette.
  */
 @custom-variant dark (&:is(.dark *));
 
 .dark {
-  --color-primary: #d4a843;
-  --color-primary-foreground: #1a1a1a;
+  --color-primary: #ffffff;
+  --color-primary-foreground: #18181b;
 
-  --color-secondary: #2a2a2a;
-  --color-secondary-foreground: #e0e0e0;
+  --color-secondary: #27272a;
+  --color-secondary-foreground: #e4e4e7;
 
-  --color-accent: #3dd9c4;
-  --color-accent-foreground: #1a1a1a;
+  --color-accent: #38bdf8;
+  --color-accent-foreground: #18181b;
 
-  --color-destructive: #f28b8b;
-  --color-destructive-foreground: #1a1a1a;
+  --color-destructive: #f87171;
+  --color-destructive-foreground: #18181b;
 
-  --color-muted: #2a2a2a;
-  --color-muted-foreground: #a0a0a0;
+  --color-muted: #27272a;
+  --color-muted-foreground: #a1a1aa;
 
-  --color-background: #1a1a1a;
-  --color-foreground: #e8e8e8;
-  --color-card: #242424;
-  --color-card-foreground: #e0e0e0;
-  --color-border: #3a3a3a;
-  --color-input: #3a3a3a;
-  --color-ring: #d4a843;
+  --color-background: #09090b;
+  --color-foreground: #fafafa;
+  --color-card: #18181b;
+  --color-card-foreground: #fafafa;
+  --color-border: #27272a;
+  --color-input: #27272a;
+  --color-ring: #ffffff;
 
-  --color-gray-1: #e0e0e0;
-  --color-gray-2: #b0b0b0;
-  --color-gray-3: #898989;
-  --color-gray-4: #616161;
-  --color-gray-5: #3a3a3a;
+  --color-gray-1: #fafafa;
+  --color-gray-2: #a1a1aa;
+  --color-gray-3: #71717a;
+  --color-gray-4: #52525b;
+  --color-gray-5: #27272a;
 
-  --color-text-primary: #e8e8e8;
-  --color-text-secondary: #b0b0b0;
+  --color-text-primary: #fafafa;
+  --color-text-secondary: #a1a1aa;
 }

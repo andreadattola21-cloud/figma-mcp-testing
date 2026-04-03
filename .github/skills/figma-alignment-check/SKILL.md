@@ -55,7 +55,7 @@ For each page section, verify:
 ### 7. Typography & sizing
 - [ ] Headings use **responsive font sizes** (`text-2xl md:text-3xl lg:text-[40px]`).
 - [ ] Body text scales appropriately on mobile.
-- [ ] Font families match Figma (Poppins, Montserrat).
+- [ ] Font families match Figma design.
 
 ### 8. Multi-breakpoint responsive validation (CRITICAL — from article)
 Test at ALL these viewports — **not just 375px and 1440px**:
