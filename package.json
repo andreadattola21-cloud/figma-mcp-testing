@@ -1,17 +1,16 @@
 {
   "name": "@ds/core",
   "version": "0.1.0",
-  "description": "Design System - React + Tailwind components from Figma",
+  "description": "Design System - Lit Web Components with CSS custom properties from Figma",
   "type": "module",
-  "main": "./dist/design-system.umd.cjs",
+  "main": "./dist/design-system.js",
   "module": "./dist/design-system.js",
   "types": "./src/index.ts",
   "exports": {
     ".": {
-      "import": "./dist/design-system.js",
-      "require": "./dist/design-system.umd.cjs"
+      "import": "./dist/design-system.js"
     },
-    "./styles": "./src/styles/globals.css"
+    "./styles": "./dist/style.css"
   },
   "scripts": {
     "dev": "vite",
@@ -24,41 +23,27 @@
   },
   "keywords": [
     "design-system",
-    "react",
-    "tailwind",
-    "components"
+    "web-components",
+    "lit",
+    "css-custom-properties"
   ],
   "author": "",
   "license": "MIT",
   "sideEffects": [
     "*.css"
   ],
-  "peerDependencies": {
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4"
-  },
   "dependencies": {
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "radix-ui": "^1.4.3",
-    "tailwind-merge": "^3.5.0"
+    "lit": "^3.2.0"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "^8.6.0",
     "@storybook/addon-essentials": "^8.6.0",
-    "@storybook/react": "^8.6.0",
-    "@storybook/react-vite": "^8.6.0",
-    "@tailwindcss/vite": "^4.2.2",
+    "@storybook/web-components": "^8.6.0",
+    "@storybook/web-components-vite": "^8.6.0",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.9.1",
-    "@testing-library/react": "^16.3.2",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.1",
     "jsdom": "^29.0.1",
-    "lucide-react": "^1.7.0",
     "storybook": "^8.6.0",
-    "tailwindcss": "^4.2.2",
     "typescript": "^6.0.2",
     "vite": "^8.0.3",
     "vitest": "^4.1.2",

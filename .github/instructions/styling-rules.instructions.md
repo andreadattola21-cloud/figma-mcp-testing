@@ -1,226 +1,186 @@
 ---
-applyTo: 'src/**/*.tsx'
-description: 'Styling and composition rules for design system components. Enforces semantic tokens, proper Tailwind patterns, and CVA usage.'
+applyTo: 'src/**/*.ts'
+description: 'Styling and composition rules for Lit Web Components. Enforces semantic CSS custom properties, BEM naming, and Light DOM patterns.'
 ---
 
-# Component Styling Rules
+# Component Styling Rules (Web Components + CSS Custom Properties)
 
 ## Correct vs Incorrect Patterns
 
-### Spacing
-```tsx
-// CORRECT
-<div className="flex flex-col gap-4">
+### CSS Custom Properties (Tokens)
+```css
+/* CORRECT — semantic design tokens */
+.ds-button {
+  background-color: var(--ds-color-primary);
+  color: var(--ds-color-primary-foreground);
+}
 
-// WRONG — never use space-*
-<div className="space-y-4">
+/* WRONG — raw color values */
+.ds-button {
+  background-color: #0ea5e9;
+  color: white;
+}
 ```
 
-### Equal Dimensions
-```tsx
-// CORRECT
-<div className="size-10">
+### BEM Naming Convention
+```css
+/* CORRECT — ds- prefix + BEM */
+.ds-button { }
+.ds-button--primary { }
+.ds-button--lg { }
+.ds-button__icon { }
 
-// WRONG
-<div className="w-10 h-10">
+/* WRONG — no prefix, no structure */
+.button { }
+.btn-primary { }
+.large-button { }
 ```
 
-### Colors
-```tsx
-// CORRECT — semantic tokens
-<div className="bg-primary text-primary-foreground">
+### Spacing with Tokens
+```css
+/* CORRECT — spacing tokens */
+.ds-card {
+  padding: var(--ds-space-4);
+  gap: var(--ds-space-6);
+}
 
-// WRONG — raw color values
-<div className="bg-blue-500 text-white">
+/* WRONG — hardcoded values */
+.ds-card {
+  padding: 16px;
+  gap: 24px;
+}
 ```
 
-### Class Merging
-```tsx
-// CORRECT — cn() utility
-<div className={cn(variants({ variant }), className)}>
+### Responsive Design
+```css
+/* CORRECT — mobile-first media queries */
+.ds-header__nav {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .ds-header__nav {
+    display: flex;
+    gap: var(--ds-space-8);
+  }
+}
 
-// WRONG — template literals
-<div className={`${baseClass} ${className}`}>
+/* WRONG — desktop-first, hiding on mobile */
+.ds-header__nav {
+  display: flex;
+}
+@media (max-width: 1023px) {
+  .ds-header__nav {
+    display: none;
+  }
+}
 ```
 
-### Text Overflow
-```tsx
-// CORRECT — truncate shorthand
-<p className="truncate">
+### Lit Component Class Mapping
+```ts
+// CORRECT — classMap directive
+import { classMap } from "lit/directives/class-map.js";
+const classes = {
+  "ds-button": true,
+  "ds-button--primary": this.variant === "primary",
+  "ds-button--lg": this.size === "lg",
+};
+return html`<button class=${classMap(classes)}><slot></slot></button>`;
 
-// WRONG — manual composition
-<p className="overflow-hidden text-ellipsis whitespace-nowrap">
+// WRONG — string interpolation
+return html`<button class="ds-button ds-button--${this.variant}"><slot></slot></button>`;
 ```
 
-### Focus Indicators
-```tsx
-// CORRECT — visible focus ring
-<button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+### Light DOM Pattern
+```ts
+// CORRECT — opt out of Shadow DOM for global CSS access
+protected override createRenderRoot() {
+  return this;
+}
 
-// WRONG — removing focus styles
-<button className="outline-none focus:outline-none">
+// WRONG — using Shadow DOM with global CSS tokens (tokens won't work)
+// (default LitElement behavior uses Shadow DOM)
 ```
 
-### Component Width (Responsive)
-```tsx
-// CORRECT — DS component fills parent
-<header className="flex w-full items-center px-[54px]">
+### Component Width
+```css
+/* CORRECT — DS component fills parent */
+.ds-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
 
-// WRONG — hardcoded Figma frame width
-<header className="w-[1440px]">
-```
-
-### Horizontal Layout
-```tsx
-// CORRECT — flexbox with padding
-<header className="flex w-full items-center justify-between px-[54px]">
-  <a className="shrink-0">Logo</a>
-  <nav className="mx-auto flex gap-[75px]">Links</nav>
-  <div className="shrink-0 flex gap-[45px]">Actions</div>
-</header>
-
-// WRONG — absolute pixel positioning inside container
-<header className="relative w-[1440px]">
-  <div className="absolute left-[54px]">Logo</div>
-  <nav className="absolute left-[505px]">Links</nav>
-  <div className="absolute right-[100px]">Actions</div>
-</header>
-```
-
-### Page Containers
-```tsx
-// CORRECT — responsive with cap
-<main className="mx-auto w-full max-w-[1440px]">
-
-// WRONG — fixed width
-<main className="mx-auto w-[1440px]">
-```
-
-### Spacing Scale Preference
-```tsx
-// CORRECT — Tailwind scale for standard values
-<div className="flex gap-8">   {/* 32px */}
-<div className="px-6">         {/* 24px */}
-<div className="py-12">        {/* 48px */}
-
-// WRONG — arbitrary value when standard scale exists
-<div className="flex gap-[32px]">
-<div className="px-[24px]">
-<div className="py-[48px]">
-
-// OK — arbitrary for values NOT on the 4px/8px scale
-<div className="gap-[75px]">   {/* no Tailwind equivalent */}
-<div className="px-[100px]">   {/* only at xl: breakpoint */}
-```
-
-### Responsive Padding (Container-Level)
-```tsx
-// CORRECT — responsive padding that scales down
-<section className="px-4 md:px-8 lg:px-12 xl:px-[100px]">
-
-// WRONG — fixed desktop padding at all viewports
-<section className="px-[100px]">
+/* WRONG — hardcoded Figma frame width */
+.ds-header {
+  width: 1440px;
+}
 ```
 
 ### Section Heights
-```tsx
-// CORRECT — atomic component with fixed height
-<header className="flex h-[100px] w-full items-center">
-<div className="h-[316px] w-full"> {/* PageBanner */}
+```css
+/* CORRECT — atomic component with fixed height */
+.ds-header { height: 100px; }
+.ds-page-banner { height: 316px; }
 
-// CORRECT — content section with auto height
-<section className="w-full py-12 lg:py-16">
-  <Grid cols={1} md={2} lg={4}>{/* auto-height grid */}</Grid>
-</section>
+/* CORRECT — content section with auto height */
+.ds-section {
+  width: 100%;
+  padding-block: var(--ds-space-12);
+}
 
-// WRONG — fixed height on content sections (breaks with dynamic content)
-<section className="h-[1084px] w-full">
-<section className="h-[685px] w-full">
+/* WRONG — fixed height on content sections */
+.ds-section { height: 1084px; }
 ```
 
-### Responsive Grid
-```tsx
-// CORRECT — responsive grid with breakpoints
-<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-  <Card className="w-full" />
+### Focus Indicators
+```css
+/* CORRECT — visible focus ring */
+.ds-button:focus-visible {
+  outline: 2px solid var(--ds-color-ring);
+  outline-offset: 2px;
+}
 
-// WRONG — hardcoded columns, fixed-width children
-<div className="grid grid-cols-4 gap-[32px]">
-  <Card className="w-[285px]" />
+/* WRONG — removing focus styles */
+.ds-button:focus { outline: none; }
 ```
 
-### Display Type Consistency (CRITICAL)
-```tsx
-// CORRECT — same display type across breakpoints, only change direction/columns
-<div className="flex flex-col lg:flex-row gap-6">        {/* flex stays flex */}
-<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">  {/* grid stays grid */}
+### Responsive Grid (via CSS Custom Properties)
+```html
+<!-- CORRECT — responsive grid using ds-grid component -->
+<ds-grid cols="1" md="2" lg="4" gap="var(--ds-space-6)">
+  <ds-card></ds-card>
+  <ds-card></ds-card>
+</ds-grid>
 
-// WRONG — changing display type between breakpoints (unless Figma explicitly shows it)
-<div className="flex flex-col lg:grid lg:grid-cols-3">    {/* flex→grid = bad */}
-<div className="grid grid-cols-1 md:flex md:flex-row">    {/* grid→flex = bad */}
-```
-
-### Mobile-First Responsive (CRITICAL)
-```tsx
-// CORRECT — mobile-first: base = mobile, add lg: for desktop
-<div className="flex flex-col gap-4 lg:flex-row lg:gap-8">
-<p className="text-sm lg:text-base">
-<section className="px-4 md:px-8 lg:px-12 xl:px-[100px]">
-
-// WRONG — desktop-first requires constant overrides
-<div className="flex flex-row gap-8 sm:flex-col sm:gap-4">
-<div className="grid grid-cols-3 md:flex md:flex-col">
-```
-
-### Price / Currency Text
-```tsx
-// CORRECT — prevents wrapping
-<div className="flex items-center gap-4 whitespace-nowrap">
-  <span>{price}</span>
-  <span className="line-through">{originalPrice}</span>
-</div>
-
-// WRONG — may wrap on narrow cards
-<div className="flex items-center gap-4">
-  <span>{price}</span>
-  <span className="line-through">{originalPrice}</span>
-</div>
-```
-
-### Responsive Typography
-```tsx
-// CORRECT — heading scales down on mobile
-<h2 className="text-2xl md:text-3xl lg:text-[40px] font-bold">
-
-// WRONG — fixed desktop font size at all viewports
-<h2 className="text-[40px] font-bold">
-
-// CORRECT — body text responsive
-<p className="text-sm md:text-base">
-
-// WRONG — fixed body text
-<p className="text-[16px]">
+<!-- WRONG — hardcoded columns -->
+<div style="display:grid; grid-template-columns:repeat(4, 1fr);">
 ```
 
 ### Image Aspect Ratios
-```tsx
-// CORRECT — semantic or proportional ratio
-<img className="w-full aspect-[3/4] object-cover" />
-<img className="w-full aspect-square object-cover" />
+```css
+/* CORRECT — semantic or proportional ratio */
+.ds-card__image {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
 
-// WRONG — pixel-based ratio from Figma
-<img className="w-full aspect-[285/301] object-cover" />
-<img className="w-full aspect-[381/480] object-cover" />
+/* WRONG — pixel-based ratio */
+.ds-card__image {
+  width: 100%;
+  aspect-ratio: 285 / 301;
+}
 ```
 
 ### Section Spacing (Page Composition)
-```tsx
-// CORRECT — gap on parent flex or padding on sections
-<main className="flex flex-col gap-14 lg:gap-16">
-  <section className="py-12 lg:py-16">{/* content */}</section>
-</main>
+```css
+/* CORRECT — gap on parent or padding on sections */
+.ds-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-16);
+}
 
-// WRONG — empty spacer divs
-<div className="h-[56px]" aria-hidden="true" />
-<div className="h-[69px]" aria-hidden="true" />
+/* WRONG — empty spacer elements */
+/* <div style="height:56px"></div> */
 ```

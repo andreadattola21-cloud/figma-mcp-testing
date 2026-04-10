@@ -2,6 +2,7 @@
 /**
  * Design System - Spacing Tokens
  * Standard 4px/8px scale. Update if your Figma design uses custom spacing.
+ * CSS custom properties: --ds-space-* in src/styles/globals.css.
  */
 export const spacing = {
   px: "1px",
