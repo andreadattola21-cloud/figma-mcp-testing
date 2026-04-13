@@ -19,7 +19,11 @@
     "ignoreDeprecations": "6.0",
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "primitives": ["./src/primitives"],
+      "composites": ["./src/composites"],
+      "layouts": ["./src/layouts"],
+      "utils": ["./src/utils"]
     }
   },
   "include": ["src", "vite-env.d.ts"]

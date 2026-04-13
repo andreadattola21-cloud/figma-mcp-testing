@@ -1,0 +1,20 @@
+{
+  "codeConnect": {
+    "parser": "react",
+    "include": ["src/figma/**/*", "src/primitives/**/*", "src/composites/**/*", "src/layouts/**/*"],
+    "exclude": ["src/figma/TEMPLATE-EXAMPLE.figma.tsx"],
+    "importPaths": {
+      "primitives/**/*": "primitives",
+      "composites/**/*": "composites",
+      "layouts/**/*": "layouts"
+    },
+    "paths": {
+      "primitives": ["src/primitives"],
+      "composites": ["src/composites"],
+      "layouts": ["src/layouts"],
+      "utils": ["src/utils"]
+    },
+    "documentUrlSubstitutions": {
+    }
+  }
+}

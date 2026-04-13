@@ -13,36 +13,7 @@ export const colors = {
     DEFAULT: "#f4f4f5",
     foreground: "#18181b",
   },
-  accent: {
-    DEFAULT: "#0ea5e9",
-    foreground: "#ffffff",
-  },
-  destructive: {
-    DEFAULT: "#ef4444",
-    foreground: "#ffffff",
-  },
-  muted: {
-    DEFAULT: "#f4f4f5",
-    foreground: "#71717a",
-  },
   background: "#ffffff",
   foreground: "#18181b",
-  card: {
-    DEFAULT: "#ffffff",
-    foreground: "#18181b",
-  },
   border: "#e4e4e7",
-  input: "#e4e4e7",
-  ring: "#000000",
-  gray: {
-    1: "#27272a",
-    2: "#52525b",
-    3: "#71717a",
-    4: "#a1a1aa",
-    5: "#d4d4d8",
-  },
-  text: {
-    primary: "#18181b",
-    secondary: "#52525b",
-  },
 } as const;

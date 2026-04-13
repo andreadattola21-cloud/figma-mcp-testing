@@ -294,8 +294,80 @@ When adding a new page:
 2. Use hash-based routing (`window.location.hash` + `hashchange` listener)
 3. Add route alongside existing pages
 
-### Step 2.9 — Map Back to Figma
-Call `add_code_connect_map` to link the new component back to the Figma node.
+### Step 2.9 — Create Code Connect File (MANDATORY — SDS Pattern)
+
+After creating the component, create a `.figma.tsx` Code Connect file that maps the Figma component to the React component using the `figma.connect()` API. This follows the [Figma Simple Design System (SDS)](https://github.com/figma/sds) reference pattern.
+
+**File location**: `src/figma/<category>/ComponentName.figma.tsx`
+- Primitives → `src/figma/primitives/Button.figma.tsx`
+- Composites → `src/figma/compositions/ProductCard.figma.tsx`
+
+**CRITICAL: Use the `figma.connect()` React parser API — NEVER the legacy template format.**
+- Correct: `import figma from "@figma/code-connect"` + `figma.connect(Component, "URL", { props, example })`
+- Wrong (legacy): `import figma from "figma"` + `instance.getString()`
+
+**Step-by-step**:
+
+1. **Add `documentUrlSubstitutions` entry** in `figma.config.json`:
+```json
+{
+  "documentUrlSubstitutions": {
+    "<FIGMA_COMPOSITES_PRODUCT_CARD>": "https://figma.com/design/FILE_KEY?node-id=NODE_ID"
+  }
+}
+```
+Convention: `<FIGMA_[PAGE_NAME]_[COMPONENT_NAME]>`.
+
+2. **Create the `.figma.tsx` file**:
+```tsx
+import figma from "@figma/code-connect";
+import { Button } from "primitives";
+
+// Simple component with variants
+figma.connect(Button, "<FIGMA_BUTTONS_BUTTON>", {
+  props: {
+    label: figma.string("Label"),
+    variant: figma.enum("Variant", {
+      Primary: "default",
+      Secondary: "secondary",
+    }),
+    size: figma.enum("Size", {
+      Small: "sm",
+      Large: "lg",
+    }),
+    iconStart: figma.boolean("Has Icon Start", {
+      true: figma.instance("Icon Start"),
+      false: undefined,
+    }),
+    isDisabled: figma.enum("State", {
+      Disabled: true,
+    }),
+  },
+  example: ({ label, iconStart, ...props }) => (
+    <Button onPress={() => {}} {...props}>
+      {iconStart}
+      {label}
+    </Button>
+  ),
+});
+```
+
+**Property mapping API**:
+- `figma.string("Label")` — text properties
+- `figma.enum("Variant", { FigmaOptionName: "cva-value" })` — variant/enum properties
+- `figma.boolean("Has Icon", { true: figma.instance("Icon"), false: undefined })` — conditions
+- `figma.nestedProps("Text Heading", { text: figma.string("Text") })` — nested layer props
+- `figma.children("Button Group")` or `figma.children(["Card", "Item"])` — slot composition
+- `figma.instance("Icon")` — nested instance references
+
+**Advanced patterns**:
+- **Shared props**: `const sharedProps = { ... }` spread into multiple `figma.connect()` calls
+- **Multiple connections per file**: Group all Cards in `Cards.figma.tsx`
+- **Minimal connection** (no props): `figma.connect(Header, "<FIGMA_SECTIONS_HEADER>");`
+
+**After creating the file**, publish to Figma with `npm run cc:publish`.
+
+Reference: `src/figma/TEMPLATE-EXAMPLE.figma.tsx` for all patterns.
 
 ### Step 2.10 — Verify and Validate
 

@@ -16,6 +16,10 @@ The primary goals are **scalability** and **maintainability**.
 - `src/pages/` — Full page compositions built from DS components (HomePage, ShopPage, etc.)
 - `src/utils/` — Utilities (`cn()` for class merging)
 - `src/styles/globals.css` — Tailwind theme with CSS custom properties (colors, typography, spacing tokens)
+- `src/figma/` — Code Connect files using `figma.connect()` API (separated from component source)
+  - `src/figma/primitives/` — maps Figma primitives to React components
+  - `src/figma/compositions/` — maps Figma compositions to React components
+- `figma.config.json` — Code Connect CLI configuration with `documentUrlSubstitutions`
 
 ## Component Pattern (ALWAYS follow this)
 Every component MUST use this exact pattern:
@@ -148,14 +152,19 @@ Use layout primitives from `src/layouts/` to encapsulate responsive patterns:
 - Tokens: `camelCase` keys with semantic names
 - Test files: `component-name.test.tsx` alongside the component
 - Story files: `component-name.stories.tsx` alongside the component
+- Code Connect files: `ComponentName.figma.tsx` in `src/figma/<category>/`
 
 ## File Structure (per component)
 ```
 src/primitives/button/
 ├── button.tsx           # Component implementation
-├── button.test.tsx      # Unit tests
-├── button.stories.tsx   # Storybook stories
-└── index.ts             # Re-export
+├── button.test.tsx       # Unit tests
+├── button.stories.tsx    # Storybook stories (only if variants)
+└── index.ts              # Re-export
+
+src/figma/primitives/
+├── Button.figma.tsx      # Code Connect (maps Figma → code via figma.connect())
+└── ...                   # One file per component or grouped by category
 ```
 
 ## Exports
@@ -191,11 +200,45 @@ When creating a component from Figma, follow the **extraction → review → imp
 13. Create component following the exact pattern above.
 14. Create test file with at least: render test, variant test, ref test, a11y test.
 15. Export from barrel files.
-16. Call `add_code_connect_map` to link the component back to Figma.
-17. Validate: run `npx tsc --noEmit` and `npx vitest run`.
-18. Visual validation at 375px, 600px, 768px, 900px, 1024px, and 1440px.
-19. If issues were found and fixed, update the relevant `lessons-learned.md` in `.github/skills/`.
-20. **Do NOT delete `temp-outputs/`** — keep for future debugging.
+16. **Create Code Connect file** (`<Name>.figma.tsx`) in `src/figma/<category>/` using `figma.connect()` API. See `src/figma/TEMPLATE-EXAMPLE.figma.tsx` for patterns.
+17. **Add `documentUrlSubstitutions` entry** in `figma.config.json` for the new component: `"<FIGMA_CATEGORY_COMPONENT>": "URL"`.
+18. Validate: run `npx tsc --noEmit` and `npx vitest run`.
+19. Visual validation at 375px, 600px, 768px, 900px, 1024px, and 1440px.
+20. If issues were found and fixed, update the relevant `lessons-learned.md` in `.github/skills/`.
+21. **Do NOT delete `temp-outputs/`** — keep for future debugging.
+
+### Code Connect Rules (SDS Pattern)
+Follows the [Figma Simple Design System](https://github.com/figma/sds) reference implementation.
+
+**Architecture:**
+- Code Connect files live in `src/figma/` — NOT colocated with components.
+- File extension: `.figma.tsx` (JSX needed for `example` functions).
+- Use the **`figma.connect()` React parser API** (`import figma from "@figma/code-connect"`).
+- **NEVER use** the template file format (`import figma from "figma"`; `instance.getString()`) — that is the legacy format.
+
+**URL Management (`documentUrlSubstitutions`):**
+- All Figma node URLs are centralized in `figma.config.json` under `documentUrlSubstitutions`.
+- Use named placeholders: `"<FIGMA_BUTTONS_BUTTON>"` → actual URL.
+- Convention: `<FIGMA_[PAGE_NAME]_[COMPONENT_NAME]>`.
+- To connect a new component, add its URL to `figma.config.json` and reference the placeholder in the `.figma.tsx` file.
+
+**Property Mapping API:**
+- `figma.string("Label")` — map Figma text properties to string props.
+- `figma.enum("Variant", { Primary: "primary", Secondary: "secondary" })` — map Figma variant enums to CVA values.
+- `figma.boolean("Has Icon", { true: figma.instance("Icon"), false: undefined })` — conditional rendering.
+- `figma.nestedProps("Text Heading", { text: figma.string("Text") })` — access properties of nested Figma layers.
+- `figma.children("Button Group")` or `figma.children(["Card", "Item"])` — child component slots.
+- `figma.instance("Icon")` — nested instance references.
+
+**Patterns:**
+- **Shared props**: Define `const sharedProps = { ... }` and spread into multiple `figma.connect()` calls for component variants (Button, ButtonDanger).
+- **Multiple connections per file**: Group related components (e.g., all Cards in `Cards.figma.tsx`).
+- **Minimal connection**: For compositions with no props, use `figma.connect(Header, "<FIGMA_SECTIONS_HEADER>");` — no props/example needed.
+- **Import aliases**: Use path aliases from `figma.config.json` (`"primitives"`, `"composites"`, `"layouts"`).
+
+**Every DS component MUST have a Code Connect entry** — no exceptions.
+- Publish with `npm run cc:publish` (requires `FIGMA_ACCESS_TOKEN` env var).
+- Reference: `src/figma/TEMPLATE-EXAMPLE.figma.tsx` for complete patterns.
 
 ## Iterative Learning
 - After resolving any issue during component creation or token extraction, **always** update the relevant `lessons-learned.md` file.

@@ -9,6 +9,10 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": resolve(__dirname, "./src"),
+      primitives: resolve(__dirname, "./src/primitives"),
+      composites: resolve(__dirname, "./src/composites"),
+      layouts: resolve(__dirname, "./src/layouts"),
+      utils: resolve(__dirname, "./src/utils"),
     },
   },
   build: {

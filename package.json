@@ -20,7 +20,10 @@
     "test:watch": "vitest",
     "storybook": "storybook dev -p 6006",
     "storybook:build": "storybook build",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "cc:publish": "npx figma connect publish",
+    "cc:unpublish": "npx figma connect unpublish",
+    "cc:validate": "npx figma connect parse --dry-run"
   },
   "keywords": [
     "design-system",
@@ -44,6 +47,7 @@
     "tailwind-merge": "^3.5.0"
   },
   "devDependencies": {
+    "@figma/code-connect": "^1.4.3",
     "@storybook/addon-a11y": "^8.6.0",
     "@storybook/addon-essentials": "^8.6.0",
     "@storybook/react": "^8.6.0",

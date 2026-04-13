@@ -25,8 +25,8 @@ function App() {
       default:
         return (
           <Container>
-            <div className="flex min-h-[400px] items-center justify-center">
-              <p className="text-lg text-muted-foreground">
+            <div className="flex min-h-[400px] flex-col items-center justify-center gap-4">
+              <p className="text-lg text-foreground">
                 Design System ready. Create your first page to get started.
               </p>
             </div>

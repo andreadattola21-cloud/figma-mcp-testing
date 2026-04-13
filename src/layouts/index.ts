@@ -2,3 +2,4 @@
 // Layout component exports
 export { Container, containerVariants, type ContainerProps } from "./container";
 export { Grid, type GridProps } from "./grid";
+// Add new layouts here (e.g., Header, Footer) as they are created.
