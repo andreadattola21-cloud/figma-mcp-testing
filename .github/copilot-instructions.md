@@ -182,6 +182,32 @@ src/figma/primitives/
 ## Figma Workflow (Two-Phase Approach)
 When creating a component from Figma, follow the **extraction → review → implementation** workflow:
 
+### MCP Tool Quick Guide
+Before starting extraction, know **which Figma MCP tool to use when**:
+- **`get_screenshot`** — Get a visual overview of the design. Use first to contextualize what you're looking at.
+- **`get_design_context`** (`get_code`)  — Get detailed code representation of specific UI elements. Use when you need props, spacing, typography, and layout details.
+- **`get_code_connect_map`** — Discover which Figma components already have Code Connect mappings in this repo. Check this early to avoid recreating existing components.
+- **`get_variable_defs`** (`get_variable_map`) — Get design token definitions (colors, spacing, typography variables). Reveals patterns already defined in the codebase.
+- **`get_metadata`** — Get structural metadata (node tree, component names, hierarchy).
+
+**Key principle (from SDS):** With `get_design_context`, `get_code_connect_map`, and `get_variable_defs` you will receive information about patterns that should already be defined in this repository. If patterns don't already exist, ask for permission and clarify what about the design isn't already accounted for in this codebase.
+
+### Figma Data Interpretation Rules
+When reading data returned by Figma MCP tools, follow these rules:
+
+**Annotations:** MCP responses may include `data-content-annotations` and `data-interaction-annotations` attributes on nodes. These provide critical context that Figma's static design cannot show:
+```jsx
+<div
+  data-content-annotations="Cards' button text is dynamic. They should say upgrade or downgrade..."
+  data-interaction-annotations="Card buttons should be disabled if they are the current plan..."
+/>
+```
+The prefix is a category: `content` = text/image content notes, `interaction` = user interaction behavior. **Always read these carefully** — they describe dynamic behavior, conditional rendering, and content rules that must be implemented in code.
+
+**Hidden nodes:** When you see `hidden={true}` in Figma data, the node should be **ignored**. This is common in Figma components — nodes that can be toggled via a prop must exist in the component structure even when the prop is `false`. Do not render hidden nodes.
+
+**`codeDependencies`:** When implementing Figma designs, check the `codeDependencies` field first. It indicates which existing codebase components map to the Figma element. Use the mapped component directly instead of creating a new one. If no mapping exists, look for similar components in the DS before creating from scratch.
+
 ### Phase 1 — Extraction (Read-Only, No Code Changes)
 1. Get the Figma link from the user.
 2. Create `temp-outputs/` directory inside the component folder.
@@ -214,7 +240,7 @@ Follows the [Figma Simple Design System](https://github.com/figma/sds) reference
 - Code Connect files live in `src/figma/` — NOT colocated with components.
 - File extension: `.figma.tsx` (JSX needed for `example` functions).
 - Use the **`figma.connect()` React parser API** (`import figma from "@figma/code-connect"`).
-- **NEVER use** the template file format (`import figma from "figma"`; `instance.getString()`) — that is the legacy format.
+- **NEVER use** the template file format (`import figma from "figma"`; `instance.getString()`) — while Figma's docs now label template files as "recommended", the React parser API provides type-safety with real component imports and is used by the official SDS reference repo. We follow this approach.
 
 **URL Management (`documentUrlSubstitutions`):**
 - All Figma node URLs are centralized in `figma.config.json` under `documentUrlSubstitutions`.
@@ -222,13 +248,40 @@ Follows the [Figma Simple Design System](https://github.com/figma/sds) reference
 - Convention: `<FIGMA_[PAGE_NAME]_[COMPONENT_NAME]>`.
 - To connect a new component, add its URL to `figma.config.json` and reference the placeholder in the `.figma.tsx` file.
 
+**Important caveat:** Code Connect files are **NOT executed** — the Figma CLI treats code snippets as strings. Ternaries, conditionals, and logical operators are output verbatim, not evaluated. You cannot dynamically construct `figma.connect()` calls in a loop.
+
 **Property Mapping API:**
-- `figma.string("Label")` — map Figma text properties to string props.
-- `figma.enum("Variant", { Primary: "primary", Secondary: "secondary" })` — map Figma variant enums to CVA values.
-- `figma.boolean("Has Icon", { true: figma.instance("Icon"), false: undefined })` — conditional rendering.
-- `figma.nestedProps("Text Heading", { text: figma.string("Text") })` — access properties of nested Figma layers.
-- `figma.children("Button Group")` or `figma.children(["Card", "Item"])` — child component slots.
-- `figma.instance("Icon")` — nested instance references.
+- `figma.string("Label")` — map Figma text **properties** to string props.
+- `figma.textContent("Text Layer")` — map the actual **text content** of a child text layer (instance overrides, not component properties). Use when Figma text isn't exposed as a prop but as layer content.
+- `figma.enum("Variant", { Primary: "primary", Secondary: "secondary" })` — map Figma variant enums to CVA values. Keys must match exact Figma option names (not normalized like booleans).
+- `figma.boolean("Has Icon", { true: figma.instance("Icon"), false: undefined })` — conditional rendering. Boolean variants ("Yes"/"No", "True"/"False", "On"/"Off") are normalized to `true`/`false`. Supports partial mappings (omit `false` to return `undefined`).
+- `figma.nestedProps("Text Heading", { text: figma.string("Text") })` — access properties of nested Figma layers. Common pattern with `boolean`: `figma.boolean("showChild", { true: figma.nestedProps('Child', { label: figma.string("Label") }), false: { label: undefined } })`.
+- `figma.children("Button Group")` or `figma.children(["Card", "Item"])` — child component slots by layer name. Supports wildcard: `figma.children("*")` matches all children, `figma.children("Icon*")` matches by prefix.
+- `figma.instance("Icon")` — nested instance references. Advanced: use `.getProps<T>()` to access child props from parent, or `.render<T>(props => <Custom .../>)` for conditional rendering.
+- `figma.slot("Content")` — (open beta) map freeform slot content from Figma (child frame with editable content). Unlike `children` (named instances) or `instance` (swap props), slots render as clickable labels in Dev Mode.
+- `figma.className([...])` — combine multiple property mappings into a concatenated className string. Useful for CVA/Tailwind patterns: `figma.className(['btn-base', figma.enum("Size", { Large: 'btn-large' }), figma.boolean("Disabled", { true: 'btn-disabled', false: '' })])`.
+
+**Variant Restrictions:**
+When one Figma component maps to multiple code components, use the `variant` key to restrict which code snippet is shown:
+```tsx
+figma.connect(PrimaryButton, '<FIGMA_BUTTONS_BUTTON>', {
+  variant: { Type: 'Primary' },
+  example: () => <PrimaryButton />,
+});
+figma.connect(DangerButton, '<FIGMA_BUTTONS_BUTTON>', {
+  variant: { Type: 'Danger' },
+  example: () => <DangerButton />,
+});
+// Also works with boolean props and combinations:
+// variant: { Type: 'Danger', Disabled: true }
+```
+
+**Icon Connection Patterns:**
+Icons can be connected in three ways depending on codebase conventions:
+- **JSX elements**: `example: () => <IconHeart />` — parent uses `figma.instance("Icon")`.
+- **React Components**: `example: () => IconHeart` (no JSX) — parent uses `figma.instance<React.FunctionComponent>("Icon")` and renders as `Icon={IconHeart}`.
+- **Strings**: `example: () => "icon-heart"` — parent uses `figma.instance<string>("Icon")` and renders as `iconId="icon-heart"`.
+Generation of icon Code Connect files can be automated with a script (see SDS `scripts/icons/`).
 
 **Patterns:**
 - **Shared props**: Define `const sharedProps = { ... }` and spread into multiple `figma.connect()` calls for component variants (Button, ButtonDanger).
